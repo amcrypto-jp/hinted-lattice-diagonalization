@@ -1,0 +1,174 @@
+Verification suite for: Sharp Algebraic Diagonalization Against Hinted Lattices
+Repository: https://github.com/amcrypto-jp/hinted-lattice-diagonalization
+Timestamp: 2026-12-30 13:26:54 UTC
+Python: Python 3.12.16
+SageMath: 10.10
+NumPy: 2.5.5
+Host OS: Linux 7.0.0-56-generic
+Git: git version 2.53.0
+Lean: Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+
+========================================================================
+CHECK A: Algebraic Foundations, Tight Bounds, S^-1 LWE, L=1 Equivalence
+========================================================================
+[PASS] 1. Gadget kernel S: G*S=0 (mod q), |det(S)|=q^n, rank=m, max col L1 <= k+1 (all q, incl. m=nk)
+[PASS] 2. Exact J_{2m} row-sparsity (<=1 pow2, <=k gen) & tight ||Z_M||_inf <= 1 + kappa*ceil(log2(N/2m)) (UNIFORM R)
+[PASS] 2b. Large-int64-boundary regression q=8589934583: Ma @ GL remains exact over Z before mod q
+[PASS] 3. Direct O(Knk)+O(nk) sparse-S Search & Decision LWE recovery + decryption (prime, odd-comp, smooth, pow2)
+[PASS] 3b. Theorem 4.4 Part 2 T=0 boundary (q in {2, 3}, delta_0 = q^{n-K} <= 2^{-K/2}, 0/200 false positives)
+[PASS] 4. L=1 boundary: CRT GL_m(Z_q) bijection & 1-Succinct [A|W] binary-R_W simulation (all q)
+
+[INFO] Fast default: q=5 mod-acc included; optional dual-carry stress enabled via RUN_DEEP_Q5=1.
+========================================================================
+CHECK B: Direct Column-Wise Bilinear Diagonalization (Strictly over Z)
+========================================================================
+[PASS] Square-block Decomposed q=2 (n=1,m=2,L=8, Gaussian R) [r=2, bp=bf_carry]
+       Vmx_2 nnz=3/8 (38%), Vmx_N nnz=2/18 (11%), ell=2, ||Z_FC||_inf=5 (3b), rank_Q(K)=128==128, ||K||_inf=10, nonzero_cancellation=True (0.49s)
+[PASS] Square-block Decomposed q=2 (n=1,m=2,L=8, UNIFORM R) [r=2, bp=bf_carry]
+       Vmx_2 nnz=5/8 (62%), Vmx_N nnz=6/18 (33%), ell=2, ||Z_FC||_inf=2 (2b), rank_Q(K)=128==128, ||K||_inf=4, nonzero_cancellation=True (0.01s)
+[PASS] Square-block Decomposed q=2 (n=1,m=2,L=32=8m^2, UNIFORM R) [r=2, bp=bf_carry]
+       Vmx_2 nnz=5/8 (62%), Vmx_N nnz=6/18 (33%), ell=2, ||Z_FC||_inf=2 (2b), rank_Q(K)=2048==2048, ||K||_inf=4, nonzero_cancellation=True (2.06s)
+[PASS] Square-block Decomposed q=3 PRIME (n=1,m=2,L=8, UNIFORM R) [r=2, bp=mod_acc]
+       Vmx_2 nnz=11/16 (69%), Vmx_N nnz=133/324 (41%), ell=8, ||Z_FC||_inf=4971507 (23b), rank_Q(K)=128==128, ||K||_inf=6191765, nonzero_cancellation=True (2.29s)
+[PASS] Square-block Decomposed q=4 COMPOSITE (n=1,m=2,L=8, UNIFORM R) [r=2, bp=bf_carry]
+       Vmx_2 nnz=11/16 (69%), Vmx_N nnz=194/324 (60%), ell=8, ||Z_FC||_inf=563114042 (30b), rank_Q(K)=128==128, ||K||_inf=1126228084, nonzero_cancellation=True (2.82s)
+[PASS] Square-block Decomposed TERNARY r=3 q=2 (n=2,m=2,L=8, UNIFORM R) [r=3, bp=bf_carry]
+       Vmx_2 nnz=22/32 (69%), Vmx_N nnz=334/500 (67%), ell=9, ||Z_FC||_inf=239217 (18b), rank_Q(K)=128==128, ||K||_inf=478434, nonzero_cancellation=True (0.53s)
+[PASS] AMR Rectangular DSample q=2 (k=1,m_AMR=2,n_AMR=1,t=4, UNIFORM B_g) + ExtDSIS [r=2, bp=bf_carry]
+       Vmx_2 nnz=4/8 (50%), Vmx_N nnz=6/18 (33%), ell=2, ||Z_FC||_inf=5 (3b), rank_Q(K)=16==16, ||K||_inf=10, nonzero_cancellation=True (0.00s)
+[PASS] AMR Rectangular DSample q=3 PRIME Dual-Carry BF-BP (k=1,m_AMR=1,n_AMR=2,t=4) + ExtDSIS [r=2, bp=bf_carry]
+       Vmx_2 nnz=4/8 (50%), Vmx_N nnz=25/50 (50%), ell=4, ||Z_FC||_inf=679 (10b), rank_Q(K)=32==32, ||K||_inf=1173, nonzero_cancellation=True (0.11s)
+[PASS] AMR Rectangular DSample TERNARY r=3 q=3 PRIME (k=1,m_AMR=1,n_AMR=2,t=4) + ExtDSIS [r=3, bp=mod_acc]
+       Vmx_2 nnz=8/16 (50%), Vmx_N nnz=125/250 (50%), ell=9, ||Z_FC||_inf=1156 (11b), rank_Q(K)=32==32, ||K||_inf=2294, nonzero_cancellation=True (0.15s)
+[PASS] AMR Rectangular DSample q=3 PRIME (k=1,m_AMR=3,n_AMR=2,t=12, UNIFORM B_g) + ExtDSIS [r=2, bp=mod_acc]
+       Vmx_2 nnz=13/24 (54%), Vmx_N nnz=574/1014 (57%), ell=16, ||Z_FC||_inf=3135628405352 (42b), rank_Q(K)=288==288, ||K||_inf=5671831918152, nonzero_cancellation=True (28.08s)
+[PASS] Uniform-B 2m^2-Succinct q=2 (Wee25a Lem 5, genuine short T) [r=2, bp=bf_carry]
+       Vmx_2 nnz=4/8 (50%), Vmx_N nnz=9/18 (50%), ell=2, ||Z_FC||_inf=7 (3b), rank_Q(K)=2==2, ||K||_inf=14, nonzero_cancellation=True (0.00s)
+[PASS] Uniform-B 2m^2-Succinct q=3 PRIME (Wee25a Lem 5, genuine short T) [r=2, bp=mod_acc]
+       Vmx_2 nnz=5/16 (31%), Vmx_N nnz=56/324 (17%), ell=8, ||Z_FC||_inf=35798 (16b), rank_Q(K)=2==2, ||K||_inf=70000, nonzero_cancellation=True (0.36s)
+[PASS] Uniform-B 2m^2-Succinct q=4 COMPOSITE (Wee25a Lem 5, genuine short T) [r=2, bp=bf_carry]
+       Vmx_2 nnz=8/16 (50%), Vmx_N nnz=54/324 (17%), ell=8, ||Z_FC||_inf=3252978 (22b), rank_Q(K)=2==2, ||K||_inf=5257070, nonzero_cancellation=True (0.69s)
+[PASS] Decomposed ZERO R (diagnostics permitted to vanish) [r=2, bp=bf_carry]
+       Vmx_2 nnz=0/16 (0%), Vmx_N nnz=0/324 (0%), ell=8, ||Z_FC||_inf=1 (1b), rank_Q(K)=128==128, ||K||_inf=2, nonzero_cancellation=False (1.24s)
+[PASS] Decomposed ZERO W (commitments may vanish) [r=2, bp=bf_carry]
+       Vmx_2 nnz=7/16 (44%), Vmx_N nnz=76/324 (23%), ell=8, ||Z_FC||_inf=1 (1b), rank_Q(K)=128==128, ||K||_inf=2, nonzero_cancellation=False (3.04s)
+[PASS] Decomposed ZERO W and R (full diagnostically degenerate family) [r=2, bp=bf_carry]
+       Vmx_2 nnz=0/16 (0%), Vmx_N nnz=0/324 (0%), ell=8, ||Z_FC||_inf=1 (1b), rank_Q(K)=128==128, ||K||_inf=2, nonzero_cancellation=False (0.62s)
+[PASS] AMR Rectangular DSample deeper q=5 end-to-end mod-acc BP + ExtDSIS [r=2, bp=mod_acc]
+       Vmx_2 nnz=12/12 (100%), Vmx_N nnz=300/300 (100%), ell=16, ||Z_FC||_inf=578056846588 (40b), rank_Q(K)=108==108, ||K||_inf=1093667002183, nonzero_cancellation=True (13.60s)
+[PASS] Remark 3.9 Uncached Direct-M' (Decomposed q=2, L=8, UNIFORM R) [r=2, bp=bf_carry]: ell=2, ||Z_FC||_inf=2 (2b) <= 143, rank_Q(K)=128==128 (0.01s)
+[PASS] Remark 3.9 Uncached Direct-M' (Decomposed TERNARY r=3 q=2, n=2, m=2, L=8, UNIFORM R) [r=3, bp=bf_carry]: ell=9, ||Z_FC||_inf=87501 (17b) <= 435860875, rank_Q(K)=128==128 (1.44s)
+[PASS] Remark 3.9 Uncached Direct-M' (AMR Rect q=3 PRIME Dual-Carry BF-BP, t=4) [r=2, bp=bf_carry]: ell=4, ||Z_FC||_inf=679 (10b) <= 108144275, rank_Q(K)=32==32 (0.43s)
+
+========================================================================
+CHECK C: Division-Free NC^1 Circuits & Barrington-Free Carry-Prop. BPs
+========================================================================
+[PASS] Parallel-Comparison NC^1 (M=16, q=   4 pow2     , k= 2): U_2=16<=26, B_2=29<=35
+[PASS] Parallel-Comparison NC^1 (M=16, q=  16 pow2     , k= 4): U_2=20<=28, B_2=32<=37
+[PASS] Parallel-Comparison NC^1 (M=16, q=   3 prime    , k= 2): U_2=31<=44, B_2=39<=53
+[PASS] Parallel-Comparison NC^1 (M=16, q=   7 prime    , k= 3): U_2=34<=44, B_2=44<=53
+[PASS] Parallel-Comparison NC^1 (M=16, q=  15 composite, k= 4): U_2=35<=44, B_2=45<=53
+[PASS] Parallel-Comparison NC^1 (M=16, q= 257 prime    , k= 9): U_2=39<=48, B_2=48<=57
+[PASS] Parallel-Comparison NC^1 (M=16, q=1000 composite, k=10): U_2=39<=48, B_2=48<=57
+[PASS] Layered BF-BP r=2 (q=   2, k= 1, M=9): 64/64 exact u_i*b_j, T= 13<= 24, W= 12<=   36
+[PASS] Layered BF-BP r=2 (q=   3, k= 2, M=9): 64/64 exact u_i*b_j, T= 31<= 72, W= 37<= 4212
+[PASS] Layered BF-BP r=2 (q=   4, k= 2, M=9): 64/64 exact u_i*b_j, T= 25<= 48, W= 15<=   36
+[PASS] Layered BF-BP r=2 (q=   5, k= 3, M=9): 64/64 exact u_i*b_j, T= 41<= 96, W=155<= 4212
+[PASS] Layered BF-BP r=2 (q=   7, k= 3, M=9): 64/64 exact u_i*b_j, T= 60<= 96, W=295<= 4212
+[PASS] Layered BF-BP r=2 (q=   8, k= 3, M=9): 64/64 exact u_i*b_j, T= 26<= 72, W= 12<=   36
+[PASS] Layered BF-BP r=2 (q=  15, k= 4, M=9): 64/64 exact u_i*b_j, T= 79<=120, W=219<= 4212
+[PASS] Layered BF-BP r=2 (q=  16, k= 4, M=9): 64/64 exact u_i*b_j, T= 34<= 96, W= 13<=   36
+[PASS] Layered BF-BP r=2 (q=  17, k= 5, M=9): 64/64 exact u_i*b_j, T= 82<=144, W=184<= 4212
+[PASS] Layered BF-BP r=2 (q=  63, k= 6, M=9): 64/64 exact u_i*b_j, T=110<=168, W=379<= 4212
+[PASS] Layered BF-BP r=2 (q= 257, k= 9, M=9): 64/64 exact u_i*b_j, T=147<=240, W=315<= 4212
+[PASS] Layered BF-BP r=3 (q=   2, k= 1, M=8): 64/64 exact u_i*b_j, T= 18<= 28, W= 12<=   64
+[PASS] Layered BF-BP r=3 (q=   3, k= 2, M=8): 64/64 exact u_i*b_j, T= 38<= 84, W= 40<= 6656
+[PASS] Layered BF-BP r=3 (q=   4, k= 2, M=8): 64/64 exact u_i*b_j, T= 27<= 56, W= 15<=   64
+[PASS] Layered BF-BP r=3 (q=   8, k= 3, M=8): 64/64 exact u_i*b_j, T= 34<= 84, W= 18<=   64
+[PASS] Layered BF-BP r=3 (q=  17, k= 5, M=8): 64/64 exact u_i*b_j, T= 94<=168, W=220<= 6656
+[PASS] Dual-carry BF-BP stress-tested up to 81-bit moduli (explicit width <= 13*2^r*M^2, stored |delta|<=1, peak c0=2M+1)
+
+========================================================================
+CHECK D: Delta=1 Base-b Compression, Narrow-W Succinct, Module-Decomp.
+========================================================================
+[PASS] Decomposed Delta=1 base-b (n=1,m=4,q= 9,r=2,b=3,N= 19): L0=10 (vs 2m^2=32), rds= 9<=16, kappa_q,b=4, ||Z||_inf=30<=1280
+[PASS] Decomposed Delta=1 base-b (n=1,m=4,q=15,r=2,b=4,N= 19): L0=10 (vs 2m^2=32), rds= 9<=16, kappa_q,b=1, ||Z||_inf=19<=480
+[PASS] Decomposed Delta=1 base-b (n=1,m=4,q=16,r=2,b=4,N= 80): L0=10 (vs 2m^2=32), rds=16<=24, kappa_q,b=1, ||Z||_inf=48<=720
+[PASS] Decomposed Delta=1 base-b (n=1,m=5,q=17,r=2,b=5,N=120): L0=12 (vs 2m^2=50), rds=20<=31, kappa_q,b=3, ||Z||_inf=182<=4464
+[PASS] Decomposed Delta=1 base-b (n=1,m=5,q=32,r=2,b=6,N= 80): L0=12 (vs 2m^2=50), rds=18<=28, kappa_q,b=2, ||Z||_inf=156<=3360
+[PASS] Decomposed Delta=1 base-b (n=1,m=4,q= 8,r=2,b=3,N=  3): L0=10 (vs 2m^2=32), rds= 0<= 2, kappa_q,b=2, ||Z||_inf=0<=80
+[PASS] Narrow-W Succinct Lem 5 (n=1,m=3,q= 7,k_W=1,r=2,b=3): ell=4=4n (vs 2m^2=18), N=15->k_W in 4<=8 rds, ||Z||_inf=2<=6144
+[PASS] Narrow-W Succinct Lem 5 (n=2,m=6,q= 7,k_W=1,r=2,b=3): ell=8=4n (vs 2m^2=72), N=15->k_W in 4<=8 rds, ||Z||_inf=4<=49152
+[PASS] Narrow-W Succinct Lem 5 (n=1,m=5,q=31,k_W=1,r=2,b=6): ell=4=4n (vs 2m^2=50), N=15->k_W in 4<=8 rds, ||Z||_inf=43<=25600
+[PASS] Narrow-W Succinct Lem 5 (n=1,m=4,q= 6,k_W=1,r=2,b=3): ell=4=4n (vs 2m^2=32), N=15->k_W in 4<=8 rds, ||Z||_inf=10<=4096
+[PASS] Narrow-W Succinct Lem 5 (n=1,m=4,q=15,k_W=1,r=2,b=4): ell=4=4n (vs 2m^2=32), N=15->k_W in 4<=8 rds, ||Z||_inf=32<=6144
+[PASS] Module-Decomposed via phi (R_q=Z_3[X]/(X^4+1), m_r=2, N= 4, L0= 8 indep. of d): ||phi(Z)||_inf=1<=1
+[PASS] Module-Decomposed via phi (R_q=Z_4[X]/(X^8+1), m_r=2, N= 8, L0= 8 indep. of d): ||phi(Z)||_inf=6<=9
+[PASS] Module-Decomposed via phi (R_q=Z_3[X]/(X^8+1), m_r=2, N=16, L0= 8 indep. of d): ||phi(Z)||_inf=6<=33
+[PASS] Module-Decomposed END-TO-END attack (R_q=Z_2[X]/(X^2+1), L0=2 indep. of d)
+       Vmx_2 nnz=8/16 (50%), Vmx_N nnz=50/100 (50%), ell=8, ||Z_FC||_inf=506 (9b), rank_Q(K)=8==8, native B_R*z_R=0
+[PASS] Module-Decomposed LWE (Thm 5.8 Pt 2): row-0 phi Search & Decision recovery (d=4, q in {960,1009,1024}, 0/200 FP)
+
+========================================================================
+CHECK E: Exact Constant-C Optimization & Concrete Complexity Tables
+========================================================================
+Domain-aware leading coefficients at k = m^{o(1)} versus the fully general case k <= m.
+The exact Eq. (15) calculator below needs no polylogarithmic-k restriction; C(r)'s k-independent form is the small-k specialization.
+Cached-basis C(r) = 6(2r+1)/log2(r) for k = m^{o(1)}; narrow = 2(2r+1)/log2(r).
+Universal upper envelopes use 6(3r+2)/log2(r) and (8r+6)/log2(r), respectively.
+Norm-minimal uncached (direct-M') variant: C_dir(r) = 3(4r+1)/log2(r) (39/log2(3) ~= 24.61 at r=3; universal 6(3r+1)/log2(r) -> 60/log2(3) ~= 37.86).
+  r=2: C_full(r) =  30.00   |   C_narrow(k_W=1, r) =  10.00   |   universal:  48.00 /  22.00   |   direct-M':  27.00 (univ  42.00)
+  r=3: C_full(r) =  26.50   |   C_narrow(k_W=1, r) =   8.83   |   universal:  41.64 /  18.93   |   direct-M':  24.61 (univ  37.86)
+  r=4: C_full(r) =  27.00   |   C_narrow(k_W=1, r) =   9.00   |   universal:  42.00 /  19.00   |   direct-M':  25.50 (univ  39.00)
+  r=5: C_full(r) =  28.42   |   C_narrow(k_W=1, r) =   9.47   |   universal:  43.93 /  19.81   |   direct-M':  27.13 (univ  41.34)
+  r=6: C_full(r) =  30.17   |   C_narrow(k_W=1, r) =  10.06   |   universal:  46.42 /  20.89   |   direct-M':  29.01 (univ  44.10)
+Upper-bound ceiling rounding convention in paper: 42/log2(3)->26.50, 14/log2(3)->8.84, 28/log2(3)->17.67, 66/log2(3)->41.65, 30/log2(3)->18.93, 132/log2(3)->83.29, 39/log2(3)->24.61, 60/log2(3)->37.86.
+
+Concrete Complexity Table (Direct Bilinear + Barrington-Free BP vs. Parallel-Comp NC^1+Barrington):
+All rows strictly obey m >= n*k >= k (n >= 1).
+    m    k | PC-NC1(gen) | r=2(p2) lgZ  C_eff | r=2(gn) lgZ  C_eff | r=3(p2) lgZ  C_eff | r=3(gn) lgZ  C_eff | lgNs(2) lgOps(2,p2) lgOps(2,gn)
+----------------------------------------------------------------------------------------------------------------------------------------------
+   64   32 |       34226 |      1598.6  44.41 |      1603.4  44.54 |      1429.4  39.71 |      1434.4  39.84 |    40.0       130.0       167.7
+   64   64 |       36137 |      1703.6  47.32 |      1709.0  47.47 |      1520.4  42.23 |      1526.1  42.39 |    42.0       135.0       174.7
+  256   32 |       54078 |      2614.6  40.85 |      2619.7  40.93 |      2359.4  36.87 |      2364.5  36.95 |    50.0       164.0       209.7
+  256   64 |       56053 |      2755.6  43.06 |      2761.1  43.14 |      2482.4  38.79 |      2488.2  38.88 |    52.0       169.0       216.7
+  256  128 |       59100 |      2896.6  45.26 |      2902.9  45.36 |      2605.4  40.71 |      2612.0  40.81 |    54.0       174.0       223.7
+ 1024   32 |       78282 |      3870.6  38.71 |      3876.0  38.76 |      3332.4  33.32 |      3337.7  33.38 |    60.0       198.0       251.7
+ 1024   64 |       80729 |      4047.6  40.48 |      4053.3  40.53 |      3479.4  34.79 |      3485.2  34.85 |    62.0       203.0       258.7
+ 1024  128 |       84504 |      4224.6  42.25 |      4230.9  42.31 |      3626.4  36.26 |      3633.0  36.33 |    64.0       208.0       265.7
+ 4096   32 |      106046 |      5366.6  37.27 |      5372.2  37.31 |      4682.4  32.52 |      4687.9  32.55 |    70.0       232.0       293.7
+ 4096   64 |      109757 |      5579.6  38.75 |      5585.4  38.79 |      4861.4  33.76 |      4867.3  33.80 |    72.0       237.0       300.7
+ 4096  128 |      113468 |      5792.6  40.23 |      5799.0  40.27 |      5040.4  35.00 |      5047.1  35.05 |    74.0       242.0       307.7
+
+[PASS] Mixed-arity finite-scale general-q comparisons (same Eq. (15) recurrence; binary levels at TOP):
+  m=64, k=32: 3^12=1434.4 bits; [3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 2]=1400.4 bits; gain=34.0 bits
+  m=256, k=128: 3^16=2612.0 bits; [3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 2 * 2]=2520.0 bits; gain=92.0 bits
+
+Minimal Self-Consistent SIS Break Crossover (m = n*k, log2 ||K||_inf < k, general q):
+  n= 16: r=2 min k= 14023b (m=   224368, ops=2^476)  |  r=3 min k= 11878b (m=   190048, ops=2^617)
+  n= 64: r=2 min k= 17364b (m=  1111296, ops=2^527)  |  r=3 min k= 14589b (m=   933696, ops=2^682)
+  n=128: r=2 min k= 18991b (m=  2430848, ops=2^552)  |  r=3 min k= 16039b (m=  2052992, ops=2^714)
+  n=256: r=2 min k= 21019b (m=  5380864, ops=2^577)  |  r=3 min k= 17550b (m=  4492800, ops=2^745)
+
+[PASS] Generated LaTeX table macros -> generated_tables.tex
+
+========================================================================
+CHECK F: Lean 4 Machine-Checked Formal Proofs & Axiom Audit (Pure Core)
+========================================================================
+✔ [3/17] Built HintedLattice.NormRecurrence (965ms)
+✔ [5/17] Built HintedLattice.DeltaCompression (1.3s)
+✔ [7/17] Built HintedLattice.GadgetKernel (1.5s)
+✔ [9/17] Built HintedLattice.DualCarryBP (1.9s)
+✔ [11/17] Built HintedLattice.MatrixCommitment (751ms)
+✔ [13/17] Built HintedLattice.ModuleEmbedding (719ms)
+✔ [15/17] Built HintedLattice (100ms)
+Build completed successfully (17 jobs).
+[PASS] Lean 4 pure-core build succeeded (Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release))
+[PASS] Axiom audit passed on 38 universal component theorems (ZERO sorryAx; custom-axiom allowlist: propext/Classical.choice/Quot.sound)
+
+[PASS] 1-to-1 table/model/output consistency for 8 complexity rows and 4 crossover rows
+[PASS] 15 end-to-end artifact-result rows agree with results.txt and main.pdf
+[PASS] Artifact and paper tables are identical, and PDF checked: paper/main.pdf
+
+ALL ARTIFACT CHECKS PASSED.
+Tip: python3 demo_toy_attack.py runs a short walkthrough on one instance.

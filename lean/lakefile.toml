@@ -1,0 +1,6 @@
+name = "hinted-lattice"
+version = "0.1.0"
+defaultTargets = ["HintedLattice"]
+
+[[lean_lib]]
+name = "HintedLattice"
