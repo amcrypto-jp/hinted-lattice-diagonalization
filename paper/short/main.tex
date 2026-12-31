@@ -1,0 +1,576 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage{amsmath,mathtools,bm}
+\let\openbox\relax
+\usepackage{amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!45!black,
+  pdftitle={Sharp Algebraic Diagonalization Against Hinted Lattices},
+  pdfauthor={Mounir IDRASSI},
+  pdfsubject={Cryptology / Lattice-Based Cryptography}]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\linespread{1.02}
+\setlist[itemize]{itemsep=2.5pt, topsep=4pt, parsep=1pt}
+\setlist[enumerate]{itemsep=2.5pt, topsep=4pt, parsep=1pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\NC}{\mathsf{NC}}
+\newcommand{\Zq}{\mathbb{Z}_q}
+\newcommand{\Rq}{R_q}
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mC}{\mathbf{C}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mG}{\mathbf{G}}
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\mJ}{\mathbf{J}}
+\newcommand{\mK}{\mathbf{K}}
+\newcommand{\mM}{\mathbf{M}}
+\newcommand{\mP}{\mathbf{P}}
+\newcommand{\mR}{\mathbf{R}}
+\newcommand{\mS}{\mathbf{S}}
+\newcommand{\mT}{\mathbf{T}}
+\newcommand{\mU}{\mathbf{U}}
+\newcommand{\mV}{\mathbf{V}}
+\newcommand{\mW}{\mathbf{W}}
+\newcommand{\mX}{\mathbf{X}}
+\newcommand{\mZ}{\mathbf{Z}}
+\newcommand{\vecb}[1]{\mathbf{#1}}
+\newcommand{\Gtight}{\mG_{\mathrm{tight}}}
+\newcommand{\Vmx}{\mV^{\mathrm{mx}}}
+\newcommand{\Comm}{\mathsf{Com}^{\mathrm{mx}}}
+\newcommand{\Verm}{\mathsf{Ver}^{\mathrm{mx}}}
+\newcommand{\Openm}{\mathsf{Open}^{\mathrm{mx}}}
+\newcommand{\bits}{\operatorname{bits}_q}
+\newcommand{\centerq}{\operatorname{center}_q}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\DSample}{\mathsf{DSample}}
+\newcommand{\DSIS}{\mathsf{DSIS}}
+\newcommand{\ExtDSIS}{\mathsf{ExtDSIS}}
+\newcommand{\BASIS}{\mathsf{BASIS}_{\mathrm{struct}}}
+\newcommand{\SuperSVP}{\mathsf{SuperSVP}}
+\newcommand{\Dgauss}{\mathcal{D}}
+\newcommand{\norminf}[1]{\|#1\|_\infty}
+\newcommand{\normone}[1]{\|#1\|_1}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\pstep}[1]{\par\medskip\noindent\textbf{#1}\ }
+
+\title{\bfseries Sharp Algebraic Diagonalization Against Hinted Lattices}
+\author{Mounir IDRASSI\\[0.25em]
+\normalsize AM Crypto\\
+\small\texttt{mounir@amcrypto.jp}}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Building on the algebraic diagonalization attack of Hsieh, Srinivasan, Wee, and Wu (ePrint 2026/3573), we simplify and strengthen the cryptanalysis of hinted-lattice assumptions in the quasi-polynomial modulus regime. First, a row-sparsity bound on Wee's gadget matrix removes all dependence on $\mR$ and $\sigma$ in decomposed SIS: the attack succeeds deterministically even for uniformly random $\mR \bmod q$. Second, reading the required bilinear products directly from the inductive key equation at native commitment width and replacing general integer division and Barrington's conversion with carry-propagating layered branching programs eliminates four intermediate layers, reduces the input length from $4m^4$ to at most $m^3$, and yields an explicit closed-form trapdoor bound minimized by ternary merging ($r = 3$) at exponent $42/\log_2 3 < 26.50$ ($39/\log_2 3 < 24.61$ uncached) for $\log_2 q = m^{o(1)}$. Third, pass-through $\Delta$-compression with base-$b$ digits lowers the broken block threshold from $L \ge 8m^2$ to $L = O(mn\log m)$ (and $\ell = 4n$ for single-column succinct hints), complemented by $L = 1$ reductions to plain SIS and LWE. Finally, the same black-box interface extends directly to uniform-$\mB$ succinct SIS/LWE, rectangular AMR instances at $t = 2mn$ (and $\ExtDSIS$), and Module/Ring variants with a ring-degree-independent threshold.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Unlike plain SIS~\cite{Ajt96} and plain LWE~\cite{Reg05}, several recent lattice assumptions augment a challenge matrix with a public hint, including $\BASIS$~\cite{WW23b}, $\ell$-succinct SIS and LWE~\cite{Wee24,Wee25a,WW25}, and decomposed SIS and LWE~\cite{AMR25a,AMR26b,AMR26c}, whose relationships were studied in~\cite{AAC+26a,AAC+26b,MS26}. Recently, Hsieh, Srinivasan, Wee, and Wu~\cite{HSWW26} falsified decomposed SIS and LWE in the quasi-polynomial modulus regime via \emph{algebraic diagonalization}: starting from Wee's matrix commitment~\cite{Wee25a}, they construct an algebraic functional commitment evaluating $F(\mX) = \mG + \mG\mX\mV_{\mX}$ on the bit-decomposition of its own commitment, canceling $\mC_F\mV_{\mC}$ modulo~$q$ to recover a short gadget trapdoor $\mB\mZ_{F,\mC} \equiv -\mG \pmod q$ of norm $\sigma\cdot 2^{O(\log^2 m)}$.
+
+In their paper, the authors asked whether the attack can be simplified and strengthened. This note gives a self-contained, elementary proof of the attack and establishes four improvements over~\cite{HSWW26}:
+
+\begin{enumerate}
+  \item \textbf{No dependence on $\mR$ or $\sigma$ (\cref{thm:matcom,thm:R-indep}).}
+  Adapting~\cite[Lem.~9]{Wee25a}, Lemma~2.4 of~\cite{HSWW26} carries a factor of $\norminf{\mR}$ (hence $\sigma$). A direct proof over $\Z$ shows that every row of Wee's gadget matrix $\mJ_{L_{\mathrm{base}}}$ has $\ell_1$-norm at most $\kappa_q = 1$ for $q = 2^k$ and at most $\kappa_q = k = \ceil{\log_2 q}$ in general (\cref{lem:J-sparsity}). Because $\mR$ never multiplies an integer opening, decomposed SIS is broken deterministically, with probability~$1$, for every $(\mW,\mR)$---including uniformly random $\mR \bmod q$.
+
+  \item \textbf{Direct bilinear diagonalization, elementary branching programs, and explicit exponent (\cref{sec:framework}).}
+  Because $F(\mX) = \mG + \mG\mX\mV_{\mX}$ is bilinear in the bits of $\mX$ and $\mV_{\mX}$, the required quadratic products can be read directly from the inductive key equation at native commitment width $m_{\mathrm{com}}$ and tight gadget width $m_{\mathrm{g}} = nk$. This bypasses four intermediate functional-commitment layers in~\cite{HSWW26} (Lemmas~3.2--3.3, Theorem~3.1, and Corollary~3.5) and lowers the input length from $4m^4$ to $\ell_{\mathrm{raw}} = m_{\mathrm{com}}m_{\mathrm{g}}^2 \le m^3$ (\cref{thm:direct-diag}). Moreover, backward evaluation along a layered branching program charges one opening per layer, independent of width, allowing us to replace general division~\cite{HAB02} and Barrington's $4^d$ conversion~\cite{Bar86} with explicit carry-propagating layered branching programs of polynomial width (\cref{thm:bfbp}). Solving the resulting recurrence with no hidden constants shows that ternary merging ($r = 3$) minimizes the leading exponent at $42/\log_2 3 < 26.50$ ($39/\log_2 3 < 24.61$ in an uncached variant) for $\log_2 q = m^{o(1)}$, with universal bounds for every $\log_2 q \le m$ (\cref{thm:explicit-C,rem:direct-Mprime}).
+
+  \item \textbf{Sub-quadratic block thresholds and the $L = 1$ boundary (\cref{thm:lower-L,thm:L1-hard}).}
+  Replacing doubling by pass-through $\Delta$-compression and binary digits by base-$b$ digits lowers the broken block threshold from $L \ge 8m^2$~\cite{HSWW26} (and $2m^2$ in~\cite{Wee25a}) to $L \ge n(m+1)\ceil{\log_m q}$---that is, $O(mn\log m)$ for quasi-polynomial $q$---and to $\ell = 4n$ for single-column succinct hints. Conversely, at $L = 1$, $1$-succinct SIS/LWE is tightly equivalent to plain SIS/LWE for every $q \ge 2$, and $1$-decomposed SIS/LWE reduces from and to plain SIS/LWE with explicit CRT invertibility density. The interval $2 \le L < O(mn\log m)$ and the case of secret $\mR$ remain open.
+
+  \item \textbf{Direct black-box extensions (\cref{sec:extensions}).}
+  Isolating the linear matrix commitment interface (\cref{def:lmc}) applies the attack without flooding reductions to uniform-$\mB$ $\ell$-succinct SIS/LWE (\cref{thm:succinct-direct}), rectangular AMR $\DSample$ at exact equality $t = 2m_{\mathrm{AMR}}n_{\mathrm{AMR}}$ and $n_{\mathrm{AMR}} = k_{\mathrm{row}}\ceil{\log_2 q}$ together with $\ExtDSIS$ (\cref{thm:amr-direct}), and Module/Ring-decomposed SIS/LWE over $\Rq = \Zq[X]/(X^d+1)$ at the ring-degree-independent threshold $L \ge 2m_r^2$ (\cref{thm:module}).
+\end{enumerate}
+
+\noindent \Cref{fig:pipeline} contrasts our attack pipeline with~\cite{HSWW26}. Exact over-$\Z$ SageMath/Python scripts and standalone Lean~4 component proofs accompany this note (\cref{sec:closing}):
+\begin{center}
+\small\url{https://github.com/amcrypto-jp/hinted-lattice-diagonalization}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!65, fill=gray!5, rounded corners=1.5pt,
+              align=center, font=\footnotesize, inner sep=4pt,
+              minimum height=14.5mm},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick, draw=black!75},
+  lab/.style={font=\footnotesize\bfseries, text=black!80}]
+  \node[lab, anchor=west] at (-0.1,2.65) {ePrint 2026/3573~\cite{HSWW26}};
+  \node[box, text width=24mm] (a1) at (1.30,1.50) {Matrix\\ commitment\\ Lem.~2.4, $4m$};
+  \node[box, text width=22mm] (a2) at (4.05,1.50) {Inductive key\\ equation\\ Lem.~3.4};
+  \node[box, text width=24mm] (a3) at (6.80,1.50) {Projection \&\\ bootstrapping\\ Lem.~3.2--3.3};
+  \node[box, text width=27mm] (a4) at (9.80,1.50) {Functional\\ commitment\\ Thm.~3.1, Cor.~3.5\\ $\ell = 4m^4$};
+  \node[box, text width=19mm] (a5) at (12.55,1.50) {Trapdoor\\ Thm.~4.1};
+  \draw[arr] (a1) -- (a2);
+  \draw[arr] (a2) -- (a3);
+  \draw[arr] (a3) -- (a4);
+  \draw[arr] (a4) -- (a5);
+
+  \node[lab, anchor=west] at (-0.1,0.15) {This work};
+  \node[box, text width=26mm] (b1) at (1.40,-0.95) {Matrix\\ commitment\\ Thm.~\ref{thm:matcom}, $m_{\mathrm{com}}$};
+  \node[box, text width=25mm] (b2) at (4.65,-0.95) {$r$-ary bilinear\\ key equation\\ Lem.~\ref{lem:r-ary-ind}};
+  \node[box, text width=29mm] (b3) at (8.10,-0.95) {Direct column-wise\\ diagonalization\\ Thm.~\ref{thm:direct-diag}, $\ell_{\mathrm{raw}} \le m^3$};
+  \node[box, text width=24mm] (b4) at (11.50,-0.95) {Trapdoor $\mZ_{F,\mC}$\\ and kernel $\mK$};
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+\end{tikzpicture}
+\caption{Comparison of attack pipelines. Reading the bilinear products $x_i b_{\vecb{x},j}$ directly from the inductive key equation avoids the four intermediate functional-commitment layers of~\cite{HSWW26}.}
+\label{fig:pipeline}
+\end{figure}
+
+% ============================================================================
+\section{Preliminaries}
+\label{sec:prelims}
+% ============================================================================
+
+Let $\lambda$ be the security parameter. For $N \ge 1$, write $[N] := \{0, 1, \dots, N-1\}$. Throughout, $q \ge 2$ is an arbitrary integer modulus (prime or composite) and $k := \ceil{\log_2 q} \ge 1$, so $2^{k-1} < q \le 2^k$. We identify $\Zq$ with $\{0, \dots, q-1\}$ when decomposing entries into digits, and write $\centerq : \Zq \to (-q/2, q/2]$ for the centered representative applied entrywise. For $\mA \in \Z^{a\times b}$, $\norminf{\mA} := \max_{i,j}\abs{A_{i,j}}$, $\normone{\mA_{:,j}}$ is the $\ell_1$-norm of column~$j$, and $\normone{\mA[i,:]}$ is the $\ell_1$-norm of row~$i$. The Kronecker product $\mA \otimes \mB$ has block $(i,j)$ equal to $A_{i,j}\mB$. All norm bounds are proved over $\Z$ before any reduction modulo~$q$. We assume $1 \le \beta < q$, $m \ge n\ceil{\log_2 q}$ (allowing equality), and $m = \poly(\lambda)$; $\sigma$ denotes the discrete Gaussian width of $\mR$ and $s$ that of the LWE error.
+
+\begin{definition}[Tight and padded gadgets]
+\label{def:gadgets}
+Fix $n \ge 1$, $q \ge 2$, $k = \ceil{\log_2 q}$, and $m_{\mathrm{g}} := nk$. Let $\vecb{g}^\top := (1, 2, 4, \dots, 2^{k-1}) \in \Zq^{1\times k}$.
+\begin{enumerate}
+  \item The tight gadget is $\Gtight := \mI_n \otimes \vecb{g}^\top \in \Zq^{n\times m_{\mathrm{g}}}$. For $m \ge m_{\mathrm{g}}$, the padded gadget is $\mG := [\Gtight \mid \mathbf{0}^{n\times (m - m_{\mathrm{g}})}] \in \Zq^{n\times m}$.
+  \item The padded decomposition $\mG_{\mathrm{pad}}^{-1} : \Zq^{n\times u} \to \{0,1\}^{m\times u}$ places the $k$-bit expansion of entry $(i,j)$ in rows $ik, \dots, ik+k-1$ and pads remaining rows with zeros, so $\mG\mG_{\mathrm{pad}}^{-1}(\mM) \equiv \mM \pmod q$. When $m = m_{\mathrm{g}}$ we write $\Gtight^{-1}$.
+  \item The entrywise expansion $\bits : \Zq^{a\times b} \to \{0,1\}^{abk}$ lists the $k$-bit expansions of all entries in column-major order. Its matrix form $\mG_{\mathrm{tight},a}^{-1} : \Zq^{a\times b} \to \{0,1\}^{ak\times b}$ satisfies $(\mI_a \otimes \vecb{g}^\top)\mG_{\mathrm{tight},a}^{-1}(\mM) \equiv \mM \pmod q$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Gadget kernel $\mS$~\cite{MP12}]
+\label{lem:gadget-S}
+For every $q \ge 2$, $n \ge 1$, and $m \ge m_{\mathrm{g}} = nk$, there is an explicit matrix $\mS \in \Z^{m\times m}$ with $\mG\mS \equiv \mathbf{0} \pmod q$, $\abs{\det(\mS)} = q^n$ (so $\rank_{\Q}(\mS) = m$), $\norminf{\mS} \le 2$, and $\max_{j\in[m]}\normone{\mS_{:,j}} \le k+1$.
+\end{lemma}
+\begin{proof}
+Let $\mS_1 \in \Z^{k\times k}$ have, in each column $j \in \{0,\dots,k-2\}$, entry $2$ in row $j$, $-1$ in row $j+1$, and $0$ elsewhere, so $\vecb{g}^\top\mS_{1,:,j} = 0$ and $\normone{\mS_{1,:,j}} = 3$. In column $k-1$, set $\mS_{1,:,k-1} = (0,\dots,0,2)^\top$ if $q = 2^k$, and $(q_0,\dots,q_{k-1})^\top$ (the binary expansion $q = \sum_{t=0}^{k-1} q_t 2^t$) if $2^{k-1} < q < 2^k$. Then $\vecb{g}^\top\mS_{1,:,k-1} = q \equiv 0 \pmod q$ and $\normone{\mS_{1,:,k-1}} \le \max(2,k) \le k+1$. Set $\mS := \operatorname{diag}(\mI_n\otimes\mS_1, \mI_{m-nk})$. Expanding $\det(\mS_1)$ along column $k-1$, the $(t,k-1)$-minor is triangular with $t$ entries $2$ and $k-1-t$ entries $-1$ on the diagonal, giving $\det(\mS_1) = \sum_{t=0}^{k-1} (-1)^{t+k-1}(\mS_1)_{t,k-1}\cdot 2^t(-1)^{k-1-t} = q$ and hence $\det(\mS) = q^n$.
+\end{proof}
+
+\begin{definition}[Square-block $L$-decomposed SIS and LWE~\cite{Wee25a,HSWW26}]
+\label{def:decomp}
+Let $n \ge 1$, $q \ge 2$, $m \ge nk$ with $m = \poly(\lambda)$, $L = \poly(m)$, $\sigma, s > 0$, and $1 \le \beta < q$. Sample $\mW = [\mW_0 \mid \cdots \mid \mW_{L-1}] \xleftarrow{\$} \Zq^{n\times Lm}$ and $\mR = [\mR_0 \mid \cdots \mid \mR_{L-1}] \leftarrow \Dgauss_{\Z,\sigma}^{m\times Lm}$ ($\mW_i \in \Zq^{n\times m}$, $\mR_j \in \Z^{m\times m}$), and define $\mB \in \Zq^{n\times K}$ ($K = L^2 m$) with block $(i,j) \in [L]^2$ equal to $\mW_i\mR_j + \delta_{i,j}\mG \pmod q$:
+\begin{equation}
+\label{eq:decomp-B}
+\mB = \bigl[\mW_0\mR \mid \cdots \mid \mW_{L-1}\mR\bigr] + \operatorname{vec}(\mI_L)^\top \otimes \mG \in \Zq^{n\times L^2 m}.
+\end{equation}
+Decomposed SIS asks, given $(\mW, \mR)$, for $\mathbf{0} \neq \vecb{z} \in \Z^{L^2 m}$ with $\mB\vecb{z} \equiv \mathbf{0} \pmod q$ and $\norminf{\vecb{z}} \le \beta$. Decomposed LWE asks to recover $\vecb{s}$ or distinguish $\vecb{s}^\top\mB + \vecb{e}^\top \bmod q$ from uniform, for $\vecb{s} \xleftarrow{\$} \Zq^n$ and $\vecb{e} \leftarrow \Dgauss_{\Z,s}^{L^2 m}$.
+\end{definition}
+
+\begin{definition}[AMR rectangular $\DSample$, $\DSIS$, and $\ExtDSIS$~\cite{AMR25a,AMR26b,AMR26c}]
+\label{def:amr}
+Fix $k_{\mathrm{row}} \ge 1$, $q \ge 2$, $n_{\mathrm{AMR}} := k_{\mathrm{row}}\ceil{\log_2 q}$, $m_{\mathrm{AMR}} \ge 1$, $t \ge 1$, and $\sigma > 0$. Draw $\mA_i \xleftarrow{\$} \Zq^{k_{\mathrm{row}}\times m_{\mathrm{AMR}}}$ ($i \in [t]$) and $\mB_g \leftarrow \Dgauss_{\Z,\sigma}^{m_{\mathrm{AMR}}\times t n_{\mathrm{AMR}}}$, and set $\mZ_i := \mA_i\mB_g - (\vecb{e}_i^\top \otimes \mG_q) \pmod q$ and $\mZ_{\mathrm{AMR}} := [\mZ_0 \mid \cdots \mid \mZ_{t-1}] \in \Zq^{k_{\mathrm{row}}\times t^2 n_{\mathrm{AMR}}}$, where $\mG_q = \mI_{k_{\mathrm{row}}}\otimes\vecb{g}^\top \in \Zq^{k_{\mathrm{row}}\times n_{\mathrm{AMR}}}$. Rectangular $\DSIS$ asks for $\mathbf{0} \neq \vecb{w} \in \Z^{t^2 n_{\mathrm{AMR}}}$ with $\mZ_{\mathrm{AMR}}\vecb{w} \equiv \mathbf{0} \pmod q$ and $\norminf{\vecb{w}} \le \beta$. $\ExtDSIS$ additionally supplies $\mU \xleftarrow{\$} \Zq^{k_{\mathrm{row}}\times u}$ and asks for a short nonzero kernel vector of $[\mZ_{\mathrm{AMR}} \mid \mU]$.
+\end{definition}
+
+\begin{definition}[Uniform-$\mB$ $\ell$-succinct SIS and LWE~\cite{Wee24,Wee25a}]
+\label{def:succinct}
+Let $n \ge 1$, $q \ge 2$, $m \ge nk$, $\ell \ge 1$, $k_{\mW} \ge 1$, and $\sigma_{\mathrm{T}} > 0$. Sample $\mB \xleftarrow{\$} \Zq^{n\times m}$ conditioned on surjectivity onto $\Zq^n$, $\mW \xleftarrow{\$} \Zq^{\ell n \times k_{\mW}}$, and a discrete Gaussian preimage $\mT \leftarrow [\mI_\ell \otimes \mB \mid \mW]_{\sigma_{\mathrm{T}}}^{-1}(\mI_\ell \otimes \Gtight)$ over $\Z^{(\ell m + k_{\mW})\times \ell m_{\mathrm{g}}}$ satisfying
+\begin{equation}
+\label{eq:succinct}
+\bigl[\mI_\ell \otimes \mB \ \big|\ \mW\bigr] \mT \equiv \mI_\ell \otimes \Gtight \pmod q, \qquad \norminf{\mT} \le B_{\mT}
+\end{equation}
+(where $B_{\mT} = \sigma_{\mathrm{T}}\sqrt{\lambda}$ with overwhelming probability~\cite{MP12}; our attacks require only the deterministic bound $\norminf{\mT} \le B_{\mT}$). $\ell$-Succinct SIS asks, given $(\mB, \mW, \mT)$, for $\mathbf{0} \neq \vecb{x} \in \Z^m$ with $\mB\vecb{x} \equiv \mathbf{0} \pmod q$ and $\norminf{\vecb{x}} \le \beta$; $\ell$-succinct LWE asks to recover $\vecb{s}$ or distinguish $\vecb{s}^\top\mB + \vecb{e}^\top \bmod q$ from uniform.
+\end{definition}
+
+% ============================================================================
+\section{Black-Box Bilinear Diagonalization}
+\label{sec:framework}
+% ============================================================================
+
+The diagonalization mechanism requires only a matrix commitment with a fixed, message-independent verification matrix (plain SIS/LWE commitments such as $\vecb{c} = \mA\vecb{r} + \mG\vecb{m}$ lack this property and are unaffected).
+
+\begin{definition}[Linear matrix commitment interface]
+\label{def:lmc}
+Let $\mB \in \Zq^{n\times K}$ and $m_{\mathrm{g}} = nk$. A \emph{width-$m_{\mathrm{com}}$ linear matrix commitment over $\mB$} with non-decreasing bound $B_{\mathrm{mx}} : \N \to \R_{\ge 1}$ consists of deterministic polynomial-time algorithms $(\Comm, \Verm, \Openm)$ such that for every $N = \poly(m)$ and every $\mM \in \Zq^{n\times N}$: $\Verm(1^N)$ outputs a message-independent $\Vmx_N \in \Zq^{m_{\mathrm{com}}\times N}$, $\Comm(\mM)$ outputs $\mC_{\mM} \in \Zq^{n\times m_{\mathrm{com}}}$, and $\Openm(\mM)$ outputs $\mZ_{\mM} \in \Z^{K\times N}$ satisfying
+\begin{equation}
+\label{eq:lmc}
+\mC_{\mM} \Vmx_N \equiv \mM + \mB \mZ_{\mM} \pmod q, \qquad \norminf{\mZ_{\mM}} \le B_{\mathrm{mx}}(N).
+\end{equation}
+\end{definition}
+
+\subsection{The Matrix Commitment Lemma Over \texorpdfstring{$\Z$}{Z}}
+
+\begin{lemma}[Row sparsity of Wee's gadget matrix $\mJ_{L_{\mathrm{base}}}$]
+\label{lem:J-sparsity}
+Fix $n \ge 1$, $q \ge 2$, $k = \ceil{\log_2 q}$, $m \ge nk$, and $L_{\mathrm{base}} \ge 1$. Define $\mJ_{L_{\mathrm{base}}} \in \{0,1\}^{(L_{\mathrm{base}} m^2)\times (L_{\mathrm{base}} k)}$ with $m$-row block $a = jm + r$ ($j \in [L_{\mathrm{base}}]$, $r \in [m]$) given by $\mG_{\mathrm{pad}}^{-1}(\mM_a \mG_{L_{\mathrm{base}}})$, where $\mG_{L_{\mathrm{base}}} = \mI_{L_{\mathrm{base}}}\otimes\vecb{g}^\top$ and $\mM_a \in \Zq^{n\times L_{\mathrm{base}}}$ has entry $(i,j) = 2^t \bmod q$ if $r = ik + t < nk$ and is $\mathbf{0}$ otherwise. Then every row $\rho \in [L_{\mathrm{base}} m^2]$ satisfies
+\[
+\normone{\mJ_{L_{\mathrm{base}}}[\rho, :]} \le \kappa_q := \begin{cases} 1 & \text{if } q = 2^k, \\ k & \text{otherwise.} \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+For $r \ge nk$, block $a$ is zero. For $r = ik + t < nk$, $\mM_a\mG_{L_{\mathrm{base}}}$ is nonzero only in row $i$ and only in the $k$ columns of block $j$, with entries $v_\tau := 2^{t+\tau} \bmod q$ ($\tau \in [k]$). Applying $\mG_{\mathrm{pad}}^{-1}$ places the $k$-bit expansion of $v_\tau$ into rows $ik,\dots,ik+k-1$ of column $jk+\tau$ and zeros elsewhere. Thus every row $\rho$ in block $a$ has support inside the $k$ columns of block $j$, giving $\normone{\mJ_{L_{\mathrm{base}}}[\rho,:]} \le k$. If $q = 2^k$, then $v_\tau = 2^{t+\tau}$ for $t+\tau < k$ and $0$ otherwise, so row $ik+t'$ receives a $1$ from at most one column $\tau = t' - t$, giving $\normone{\mJ_{L_{\mathrm{base}}}[\rho,:]} \le 1$.
+\end{proof}
+
+\begin{theorem}[Matrix commitment lemma over $\Z$]
+\label{thm:matcom}
+Fix $n \ge 1$, $q \ge 2$, $k = \ceil{\log_2 q}$, and $m \ge nk$.
+\begin{enumerate}
+  \item \textbf{(Decomposed, arbitrary $\mR$):} Let $\mW \in \Zq^{n\times Lm}$ and $\mR \in \Zq^{m\times Lm}$ be arbitrary with $L \ge L_0 := 2m^2$, and form $\mB \in \Zq^{n\times L^2 m}$ via~\eqref{eq:decomp-B}. There is a width-$m$ linear matrix commitment (\cref{def:lmc}) over $\mB$ with over-$\Z$ opening bound
+  \begin{equation}
+  \label{eq:matcom-decomp}
+  B_{\mathrm{mx}}^{\mathrm{dec}}(N) \le 1 + \kappa_q \ceil{\log_2 \max(1, N/(2m))},
+  \end{equation}
+  independent of $\mR$ (and equal to $1$ whenever $N \le 2m$ or $\mR = \mathbf{0}$).
+  \item \textbf{(Uniform-$\mB$ succinct):} Let $(\mB, \mW, \mT)$ satisfy~\eqref{eq:succinct} with $\mB \in \Zq^{n\times m}$, $\mW \in \Zq^{\ell n \times k_{\mW}}$, $\norminf{\mT} \le B_{\mT}$, and $\ell \ge \ell_0 := 2k_{\mW} m_{\mathrm{g}}$. There is a width-$k_{\mW}$ linear matrix commitment (\cref{def:lmc}) over $\mB$ with over-$\Z$ opening bound
+  \begin{equation}
+  \label{eq:matcom-succ}
+  B_{\mathrm{mx}}^{\mathrm{suc}}(N) \le B_{\mT}\cdot \ell_0^2 m_{\mathrm{g}} \kappa_q \cdot \bigl(1 + \ceil{\log_2 \max(1, N/(2k_{\mW}))}\bigr).
+  \end{equation}
+  (If~\eqref{eq:succinct} uses padded $\mG \in \Zq^{n\times m}$ instead of $\Gtight$, replace $m_{\mathrm{g}}$ by $m$ in $\ell_0$ and~\eqref{eq:matcom-succ}.)
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part~1, base case ($N = 2m$).} Restrict to the first $L_0 = 2m^2$ blocks $\mW^{(0)}, \mR^{(0)}$ and the matching $L_0^2 m$ columns $\mB^{(0)}$ of $\mB$. For any $\vecb{x} \in \Z^{L_0}$, expanding~\eqref{eq:decomp-B} yields
+\begin{equation}
+\label{eq:wee-base}
+\Bigl(\sum_{i=0}^{L_0-1} x_i \mW_i\Bigr)(-\mR^{(0)}) \equiv (\vecb{x}^\top \otimes \mG) - \mB^{(0)}(\vecb{x}\otimes\mI_{L_0 m}) \pmod q.
+\end{equation}
+Given $\mM \in \Zq^{n\times 2m}$, set $\vecb{x} := \operatorname{vec}(\mG_{\mathrm{pad}}^{-1}(\mM)) \in \{0,1\}^{L_0}$, so $(\vecb{x}^\top\otimes\mG)\mJ_{2m} \equiv \mM\mG_{2m} \pmod q$. Multiplying~\eqref{eq:wee-base} on the right by $\mJ_{2m}$ and setting $\mC_{2m}(\mM) := \sum_i x_i\mW_i$, $\mV_{2m} := -\mR^{(0)}\mJ_{2m} \in \Z^{m\times 2mk}$, and $\mZ_{2m}(\mM) := (\vecb{x}\otimes\mI_{L_0 m})\mJ_{2m} \in \{0,1\}^{L_0^2 m \times 2mk}$ gives $\mC_{2m}(\mM)\mV_{2m} \equiv \mM\mG_{2m} - \mB^{(0)}\mZ_{2m}(\mM) \pmod q$. Each row of $\mZ_{2m}(\mM)$ is a row of $\mJ_{2m}$ scaled by a bit $x_i$, so $\norminf{\mZ_{2m}(\mM)} \le 1$ and $\max_\rho \normone{\mZ_{2m}(\mM)[\rho,:]} \le \kappa_q$ by \cref{lem:J-sparsity}.
+
+\emph{Part~1, recursive doubling ($L' = 2^d \cdot 2m$).} For $\mM = [\mM_0 \mid \mM_1] \in \Zq^{n\times L'}$, recursively obtain $(\mC_0, \mZ_0)$ and $(\mC_1, \mZ_1)$ sharing $\mV_{L'/2} \in \Z^{m\times (L'/2)k}$, and apply the base case to $[\mC_0 \mid \mC_1] \in \Zq^{n\times 2m}$ to obtain $(\mC', \mZ')$. Letting $\mX_{L'} := \mI_2 \otimes \mG_{\mathrm{tight},m}^{-1}(\mV_{L'/2} \bmod q) \in \{0,1\}^{2mk\times L'k}$ and setting $\mC_{L'} := \mC'$, $\mV_{L'} := \mV_{2m}\mX_{L'}$, and $\mZ_{L'} := \mZ'\mX_{L'} + [\mZ_0 \mid \mZ_1]$ satisfies $\mC_{L'}\mV_{L'} \equiv \mM\mG_{L'} - \mB^{(0)}\mZ_{L'} \pmod q$. Since $\mX_{L'}$ is binary and every row of $\mZ'$ has $\ell_1$-norm at most $\kappa_q$, each doubling level adds at most $\kappa_q$ to $\norminf{\mZ}$, giving $\norminf{\mZ_{L'}} \le 1 + d\kappa_q$ independently of $\mR$. (At $\mR = \mathbf{0}$, $\mX_{L'} = \mathbf{0}$ so $\norminf{\mZ_{L'}} \le 1$.)
+
+\emph{Part~1, conversion to \cref{def:lmc}.} For arbitrary $N \ge 1$: right-pad $\mM$ with zeros to $L' = 2m\cdot 2^{\ceil{\log_2\max(1, N/(2m))}}$; right-multiply by the binary selector $\mS_{\mathrm{sel}} \in \{0,1\}^{L'k\times N}$ picking column~$0$ of each $k$-block (setting $\Vmx_N := \mV_{L'}\mS_{\mathrm{sel}} \bmod q$); negate $\mZ^{(0)} := -\mZ_{L'}\mS_{\mathrm{sel}}$; and embed the $L_0^2 m$ rows of $\mZ^{(0)}$ into rows $(iL+j)m+r$ ($i,j\in[L_0]$, $r\in[m]$) with zeros elsewhere. None of these steps increases $\norminf{\cdot}$, yielding~\eqref{eq:matcom-decomp}.
+
+\emph{Part~2 (Succinct).} From the first $\ell_0 = 2k_{\mW} m_{\mathrm{g}}$ row blocks of~\eqref{eq:succinct}, write $\mT^{(0)} = [\mT_{\mathrm{top},0};\dots;\mT_{\mathrm{top},\ell_0-1};\mT_{\mathrm{bot}}]$ with $\mB\mT_{\mathrm{top},i} + \mW_i\mT_{\mathrm{bot}} \equiv \vecb{e}_i^\top\otimes\Gtight \pmod q$. For $\mM \in \Zq^{n\times 2k_{\mW}}$, let $\vecb{x} = \operatorname{vec}(\Gtight^{-1}(\mM)) \in \{0,1\}^{\ell_0}$ and instantiate $\mJ_{2k_{\mW}} \in \{0,1\}^{(\ell_0 m_{\mathrm{g}})\times (2k_{\mW}k)}$ from \cref{lem:J-sparsity} at $m = m_{\mathrm{g}}$ and $L_{\mathrm{base}} = 2k_{\mW}$. Setting $\mC_{2k_{\mW}} := \sum_i x_i\mW_i$, $\mV_{2k_{\mW}} := \mT_{\mathrm{bot}}\mJ_{2k_{\mW}}$, and $\mZ_{2k_{\mW}} := \sum_i x_i(\mT_{\mathrm{top},i}\mJ_{2k_{\mW}})$ yields $\max_\rho \normone{\mZ_{2k_{\mW}}[\rho,:]} \le \ell_0^2 m_{\mathrm{g}} \kappa_q B_{\mT}$ by row-$\ell_1$ submultiplicativity, and each doubling level adds at most $\ell_0^2 m_{\mathrm{g}} \kappa_q B_{\mT}$, proving~\eqref{eq:matcom-succ}.
+\end{proof}
+
+\subsection{Direct Column-Wise Bilinear Diagonalization}
+\label{subsec:direct-diag}
+
+The key equation below generalizes Lemma~3.4 of~\cite{HSWW26} to arbitrary merge arity $r \ge 2$ at native commitment width $m_{\mathrm{com}}$ and tight gadget width $m_{\mathrm{g}} = nk$, using a single-row sparsity optimization that saves a factor $n = m_{\mathrm{g}}/k$ per level.
+
+\begin{lemma}[$r$-ary native-width inductive bilinear key equation]
+\label{lem:r-ary-ind}
+Let $(\Comm, \Verm, \Openm)$ be a width-$m_{\mathrm{com}}$ linear matrix commitment over $\mB \in \Zq^{n\times K}$ with bound $B_{\mathrm{mx}}(\cdot)$ (\cref{def:lmc}), and fix arity $r \ge 2$. Set $\ell_b^{(1)} := 2$, $\ell_b := m_{\mathrm{com}} m_{\mathrm{g}} k + 1$, and $N_s := \ell_b^r m_{\mathrm{g}}$. Suppose that for every internal level $h \ge 1$ and target pair $(i,j)$, there is an explicit layered branching program of length at most $T^{(r)}$ ($T_1^{(r)}$ at $h=1$) and width $W^{(r)} = \poly(m, \log q)$ computing $u_{\vecb{x},i}\cdot b_{\vecb{x},j}$ from the $r$ child vectors $\vecb{y} = (\vecb{u}^{(0)},\dots,\vecb{u}^{(r-1)})$.
+
+Then for every $\ell = r^h$ ($h \ge 0$), deterministic polynomial-time algorithms generate $\mC_\ell \in \Zq^{n(\ell+\ell_b^{(\ell)})\ell_b^{(\ell)} \times m_{\mathrm{com}}^{(\ell)}}$ (with $m_{\mathrm{com}}^{(1)} = 2m_{\mathrm{g}}$ and $m_{\mathrm{com}}^{(\ell)} = m_{\mathrm{com}}$ for $\ell \ge r$), $\mV_{\vecb{x}} \in \Zq^{m_{\mathrm{com}}^{(\ell)}\times m_{\mathrm{g}}}$, and $\mZ_{\ell,\vecb{x}} \in \Z^{K(\ell+\ell_b^{(\ell)})\ell_b^{(\ell)} \times m_{\mathrm{g}}}$ such that for every $\vecb{x} \in \{0,1\}^\ell$,
+\begin{equation}
+\label{eq:r-ary-key}
+\mC_\ell \mV_{\vecb{x}} \equiv \vecb{u}_{\vecb{x}} \otimes \vecb{b}_{\vecb{x}} \otimes \Gtight + \bigl(\mI_{(\ell+\ell_b^{(\ell)})\ell_b^{(\ell)}} \otimes \mB\bigr)\mZ_{\ell,\vecb{x}} \pmod q,
+\end{equation}
+where $\vecb{b}_x^{(1)} = [x, 1]^\top$, $\vecb{b}_{\vecb{x}} = [\bits(\mV_{\vecb{x}})^\top, 1]^\top \in \{0,1\}^{\ell_b}$ for $\ell \ge r$, and $\vecb{u}_{\vecb{x}} = [\vecb{x}^\top, \vecb{b}_{\vecb{x}}^\top]^\top$. Moreover, $B(\ell) := \max_{\vecb{x}}\norminf{\mZ_{\ell,\vecb{x}}}$ satisfies $B(1) = 0$,
+\begin{align}
+B(r) &\le \bigl(T_1^{(r)} m_{\mathrm{com}} m_{\mathrm{g}} + 1\bigr) 2^r B_{\mathrm{mx}}(2^r m_{\mathrm{g}}), \label{eq:rec-base}\\
+B(r^h) &\le T^{(r)} m_{\mathrm{com}} m_{\mathrm{g}} \ell_b^r \bigl(k \cdot B(r^{h-1}) + B_{\mathrm{mx}}(N_s)\bigr) + \ell_b^r B_{\mathrm{mx}}(N_s) \qquad (h \ge 2). \label{eq:rec-step}
+\end{align}
+\end{lemma}
+\begin{proof}
+\emph{Base case ($h=0$, $\ell=1$).} For $x \in \{0,1\}$, let $\mV_x := [\mI_{m_{\mathrm{g}}};\, x\mI_{m_{\mathrm{g}}}]$, $\vecb{b}_x^{(1)} = [x,1]^\top$, $\vecb{u}_x^{(1)} = [x,x,1]^\top$, and $\mM_b := \vecb{u}_b^{(1)}\otimes\vecb{b}_b^{(1)}\otimes\Gtight \in \Zq^{6n\times m_{\mathrm{g}}}$. Setting $\mC_1 := [\mM_0 \mid \mM_1 - \mM_0 \bmod q]$ gives $\mC_1\mV_x \equiv \mM_x \pmod q$ with $\mZ_{1,x} = \mathbf{0}$ and $B(1) = 0$.
+
+\emph{Inductive step ($\ell' = r^{h-1} \to \ell = r^h$, $h \ge 1$).} Put $\ell_{\mathrm{ch}} := \ell_b^{(\ell')}$ ($2$ if $h=1$, $\ell_b$ if $h\ge 2$) and $N_{\mathrm{cur}} := \ell_{\mathrm{ch}}^r m_{\mathrm{g}}$. Write $\vecb{x} = (\vecb{x}^{(0)},\dots,\vecb{x}^{(r-1)})$, $\vecb{b}^{(c)} = \vecb{b}_{\vecb{x}^{(c)}}$, $\vecb{u}^{(c)} = \vecb{u}_{\vecb{x}^{(c)}}$, and set
+\[
+\mW_{\vecb{x}} := \vecb{b}^{(0)} \otimes \cdots \otimes \vecb{b}^{(r-1)} \otimes \mI_{m_{\mathrm{g}}} \in \{0,1\}^{N_{\mathrm{cur}}\times m_{\mathrm{g}}}, \qquad
+\mV_{\vecb{x}} := \Vmx_{N_{\mathrm{cur}}}\mW_{\vecb{x}} \bmod q \in \Zq^{m_{\mathrm{com}}\times m_{\mathrm{g}}}.
+\]
+\begin{enumerate}
+  \item \emph{Cross-tensoring $r$ children.} We have $\mV_{\vecb{x}^{(c)}} \equiv \mM_{\mathrm{bin}}^{(\ell')}(\vecb{b}^{(c)}\otimes\mI_{m_{\mathrm{g}}}) \pmod q$ for a fixed public matrix $\mM_{\mathrm{bin}}^{(\ell')} \in \Zq^{m_{\mathrm{com}}^{(\ell')}\times \ell_{\mathrm{ch}} m_{\mathrm{g}}}$: at $h=1$, $\mM_{\mathrm{bin}}^{(1)} = [\begin{smallmatrix}\mathbf{0}&\mI_{m_{\mathrm{g}}}\\ \mI_{m_{\mathrm{g}}}&\mathbf{0}\end{smallmatrix}]$; at $h\ge 2$, $\mM_{\mathrm{bin}}$ places $2^t$ at entry $\bigl(u,\, ((s m_{\mathrm{com}} + u)k + t)m_{\mathrm{g}} + s\bigr)$ for $u\in[m_{\mathrm{com}}]$, $s\in[m_{\mathrm{g}}]$, $t\in[k]$. For each $c\in[r]$, $t\in[\ell'+\ell_{\mathrm{ch}}]$, and $\vecb{a} = (a_0,\dots,a_{r-1}) \in [\ell_{\mathrm{ch}}]^r$, split $\mC_{\ell'}^{(t,a_c)}\mM_{\mathrm{bin}}^{(\ell')} = [\mP_0 \mid \cdots \mid \mP_{\ell_{\mathrm{ch}}-1}]$ into $m_{\mathrm{g}}$-column blocks and define $\widehat{\mC}_{c,t,\vecb{a}} \in \Zq^{n\times N_{\mathrm{cur}}}$ by placing $\mP_p$ in block $(a_0,\dots,a_{c-1},p,a_{c+1},\dots,a_{r-1})$ for each $p\in[\ell_{\mathrm{ch}}]$ and $\mathbf{0}$ elsewhere. Then
+  \[
+  \widehat{\mC}_{c,t,\vecb{a}}\mW_{\vecb{x}}
+  = \Bigl(\prod_{j\neq c} b^{(j)}_{a_j}\Bigr)\mC_{\ell'}^{(t,a_c)}\mV_{\vecb{x}^{(c)}}
+  \equiv y_{c,t}\Bigl(\prod_{j=0}^{r-1} b^{(j)}_{a_j}\Bigr)\Gtight + \mB\widehat{\mZ}_{c,t,\vecb{a}} \pmod q,
+  \]
+  where $\widehat{\mZ}_{c,t,\vecb{a}} = (\prod_{j\neq c} b^{(j)}_{a_j})\mZ_{\ell',\vecb{x}^{(c)}}^{(t,a_c)}$ satisfies $\norminf{\widehat{\mZ}_{c,t,\vecb{a}}} \le B(\ell')$.
+
+  \item \emph{Single-row sparse basis re-embedding.} For each of the $B_{\mathrm{num}} := n m_{\mathrm{com}} k = m_{\mathrm{com}} m_{\mathrm{g}}$ basis matrices $\mU_{i,j,\tau} := 2^\tau \vecb{e}_i\vecb{e}_j^\top \in \Zq^{n\times m_{\mathrm{com}}}$ ($i\in[n]$, $j\in[m_{\mathrm{com}}]$, $\tau\in[k]$), partition $\mU\Vmx_{N_{\mathrm{cur}}} \bmod q$ into $\ell_{\mathrm{ch}}^r$ blocks $\widetilde{\mM}_{\vecb{a}} \in \Zq^{n\times m_{\mathrm{g}}}$, and set $\mC'_{\mU,c,t} := \sum_{\vecb{a}}\widehat{\mC}_{c,t,\vecb{a}}(\mI_{\ell_{\mathrm{ch}}^r}\otimes\Gtight^{-1}(\widetilde{\mM}_{\vecb{a}}))$. Using $(\mI_{\ell_{\mathrm{ch}}^r}\otimes\mA)\mW_{\vecb{x}} = \mW_{\vecb{x}}\mA$, we get $\mC'_{\mU,c,t}\mW_{\vecb{x}} \equiv y_{c,t}\mU\mV_{\vecb{x}} + \mB\mZ'_{\mU,c,t} \pmod q$ with $\mZ'_{\mU,c,t} := \sum_{\vecb{a}}\widehat{\mZ}_{c,t,\vecb{a}}\Gtight^{-1}(\widetilde{\mM}_{\vecb{a}})$. Because $\mU$ is supported on row $i$, each binary matrix $\Gtight^{-1}(\widetilde{\mM}_{\vecb{a}})$ has at most $k$ nonzero rows ($ik,\dots,ik+k-1$), so every column has $\ell_1$-norm at most $k$, giving $\norminf{\mZ'_{\mU,c,t}} \le k\ell_{\mathrm{ch}}^r B(\ell')$.
+
+  \item \emph{Compression and linearity.} Commit $\mC_{\mU,c,t} := \Comm(\mC'_{\mU,c,t})$ with opening $\mZ^{\mathrm{mx}}_{\mU,c,t}$. Right-multiplying by $\mW_{\vecb{x}}$ (column $\ell_1$-norm at most $\ell_{\mathrm{ch}}^r$) gives $\mC_{\mU,c,t}\mV_{\vecb{x}} \equiv y_{c,t}\mU\mV_{\vecb{x}} + \mB(\mZ'_{\mU,c,t} + \mZ^{\mathrm{mx}}_{\mU,c,t}\mW_{\vecb{x}}) \pmod q$. Any $\mM \in \Zq^{n\times m_{\mathrm{com}}}$ is a binary sum of at most $m_{\mathrm{com}} m_{\mathrm{g}}$ basis matrices $\mU_{i,j,\tau}$, yielding $(\mC_{\mM,c,t}, \mZ_{\mM,c,t})$ with $\mC_{\mM,c,t}\mV_{\vecb{x}} \equiv y_{c,t}\mM\mV_{\vecb{x}} + \mB\mZ_{\mM,c,t} \pmod q$ and $\norminf{\mZ_{\mM,c,t}} \le m_{\mathrm{com}} m_{\mathrm{g}} \ell_{\mathrm{ch}}^r (k B(\ell') + B_{\mathrm{mx}}(N_{\mathrm{cur}}))$.
+
+  \item \emph{Layered branching program evaluation.} Set $\mD := [\mathbf{0}^{n\times (N_{\mathrm{cur}}-m_{\mathrm{g}})} \mid \Gtight]$, $\mC_{\mD} := \Comm(\mD)$, and $\mZ_{\mD} := \Openm(\mD)$. Since the trailing entry of each $\vecb{b}^{(c)}$ is $1$, $\mC_{\mD}\mV_{\vecb{x}} \equiv \Gtight + \mB(\mZ_{\mD}\mW_{\vecb{x}}) \pmod q$ with $\norminf{\mZ_{\mD}\mW_{\vecb{x}}} \le \ell_{\mathrm{ch}}^r B_{\mathrm{mx}}(N_{\mathrm{cur}})$. For any layered BP of length $T$ and width $W$ computing $f_{i,j}(\vecb{y}) = u_{\vecb{x},i}b_{\vecb{x},j}$ with sink labels $\lambda_w \in \{0,1\}$, set $\mC_{T,w} := \lambda_w\mC_{\mD}$ and backward-induct for $t = T,\dots,1$: at node $w\in[W]$ reading $y_{\iota(t)}$ with transitions $v_0, v_1$, put $\mM' := \mC_{t,v_1} - \mC_{t,v_0} \bmod q$ and $\mC_{t-1,w} := \mC_{t,v_0} + \mC_{\mM',\iota(t)} \bmod q$. Along the evaluation path $w_0 \to \cdots \to w_T$ determined by $\vecb{y}$, $\mC_{t-1,w_{t-1}}\mV_{\vecb{x}} \equiv \mC_{t,w_t}\mV_{\vecb{x}} + \mB\mZ_{\mM',\iota(t)} \pmod q$. Telescoping adds $T$ openings plus $f_{i,j}(\vecb{y})\mZ_{\mD}\mW_{\vecb{x}}$, independent of $W$, giving~\eqref{eq:rec-base} ($B(1)=0$) and~\eqref{eq:rec-step}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Direct column-wise bilinear diagonalization]
+\label{thm:direct-diag}
+Under the hypotheses of \cref{lem:r-ary-ind}, set $\ell_{\mathrm{raw}} := m_{\mathrm{com}} m_{\mathrm{g}}^2$ and $\ell := r^h$, where $h := \max(1, \ceil{\log_r \ell_{\mathrm{raw}}})$. Given oracle access to $(\Comm, \Verm, \Openm)$, a deterministic polynomial-time algorithm outputs a tight gadget trapdoor $\mZ_{F,\mC} \in \Z^{K\times m_{\mathrm{g}}}$ satisfying
+\begin{equation}
+\label{eq:trapdoor}
+\mB\mZ_{F,\mC} \equiv -\Gtight \pmod q, \qquad
+\norminf{\mZ_{F,\mC}} \le m_{\mathrm{com}} m_{\mathrm{g}}^2 k^2 \cdot B(r^h) + \ell_b^r B_{\mathrm{mx}}(N_s).
+\end{equation}
+With $\mS \in \Z^{m_{\mathrm{g}}\times m_{\mathrm{g}}}$ from \cref{lem:gadget-S}, $\mK := [\mI_K + \mZ_{F,\mC}\Gtight^{-1}(\mB) \mid -\mZ_{F,\mC}\mS] \in \Z^{K\times (K+m_{\mathrm{g}})}$ satisfies $\mB\mK \equiv \mathbf{0} \pmod q$, $\rank_{\Q}(\mK) = K$, and $\norminf{\mK} \le 1 + \max(m_{\mathrm{g}}, k+1)\norminf{\mZ_{F,\mC}} \le 1 + 2m_{\mathrm{g}}\norminf{\mZ_{F,\mC}}$.
+\end{theorem}
+\begin{proof}
+Let $\mX \in \{0,1\}^{m_{\mathrm{g}}\times (m_{\mathrm{com}} m_{\mathrm{g}})}$ be vectorized column-major into $\vecb{x} \in \{0,1\}^{\ell_{\mathrm{raw}}}$ (zero-padded to length $\ell = r^h$). Stack the columns $\vecb{v}_{\vecb{x}}^{(s)} := \mV_{\vecb{x}}\vecb{e}_s \in \Zq^{m_{\mathrm{com}}}$ of $\mV_{\vecb{x}}$ into $\widetilde{\mV}_{\vecb{x}} \in \Zq^{(m_{\mathrm{com}} m_{\mathrm{g}})\times 1}$. Indexing columns of $\mX$ (entries of $\widetilde{\mV}_{\vecb{x}}$) by $j \in [m_{\mathrm{com}} m_{\mathrm{g}}]$, we have $(\widetilde{\mV}_{\vecb{x}})_j = \sum_{t=0}^{k-1} 2^t b_{\vecb{x}, jk+t}$ and $X_{\iota k + t', j} = x_{jm_{\mathrm{g}} + \iota k + t'}$. Writing the fixed public $k$-bit expansion $(2^{t'+t}\bmod q) = \sum_{\tau=0}^{k-1} \gamma_{t',t,\tau} 2^\tau$ ($\gamma_{t',t,\tau}\in\{0,1\}$) gives
+\[
+\Gtight\mX\widetilde{\mV}_{\vecb{x}} \equiv \sum_{\iota=0}^{n-1}\sum_{\tau=0}^{k-1}
+\Biggl(\sum_{j=0}^{m_{\mathrm{com}}m_{\mathrm{g}}-1}\sum_{t',t=0}^{k-1} \gamma_{t',t,\tau}\, x_{jm_{\mathrm{g}}+\iota k+t'}\, b_{\vecb{x}, jk+t}\Biggr)\Gtight\vecb{e}_{\iota k+\tau} \pmod q.
+\]
+For each $s = \iota k + \tau \in [m_{\mathrm{g}}]$, define $\mC_{\mathrm{bilin}}^{(s)} := \sum_{\gamma_{t',t,\tau}=1} \mC_\ell^{(jm_{\mathrm{g}}+\iota k+t',\, jk+t)} \bmod q \in \Zq^{n\times m_{\mathrm{com}}}$, and let $\mZ_{\mathrm{bilin}}^{(s)}(\vecb{x})$ be the matching sum of integer openings from~\eqref{eq:r-ary-key}. Then $\sum_s \mC_{\mathrm{bilin}}^{(s)}\vecb{v}_{\vecb{x}}^{(s)} \equiv \Gtight\mX\widetilde{\mV}_{\vecb{x}} + \mB\sum_s \mZ_{\mathrm{bilin}}^{(s)}(\vecb{x})\vecb{e}_s \pmod q$.
+
+For each target column $s_0 \in [m_{\mathrm{g}}]$, set $\mC_F^{(s_0)} := [\mC_{\mathrm{bilin}}^{(0)} \mid \cdots \mid \mC_{\mathrm{bilin}}^{(s_0)} + \mC_{\mD} \mid \cdots \mid \mC_{\mathrm{bilin}}^{(m_{\mathrm{g}}-1)}] \in \Zq^{n\times (m_{\mathrm{com}} m_{\mathrm{g}})}$. Then for every $\mX$,
+\[
+\mC_F^{(s_0)}\widetilde{\mV}_{\vecb{x}} \equiv \Gtight\vecb{e}_{s_0} + \Gtight\mX\widetilde{\mV}_{\vecb{x}} + \mB\vecb{z}_{s_0}(\vecb{x}) \pmod q,
+\qquad \vecb{z}_{s_0}(\vecb{x}) := (\mZ_{\mD}\mW_{\vecb{x}})\vecb{e}_{s_0} + \sum_{s=0}^{m_{\mathrm{g}}-1}\mZ_{\mathrm{bilin}}^{(s)}(\vecb{x})\vecb{e}_s.
+\]
+Substituting $\mX := \Gtight^{-1}(\mC_F^{(s_0)})$ (vectorized and padded to $\vecb{c}^{(s_0)} \in \{0,1\}^\ell$) yields $\Gtight\mX \equiv \mC_F^{(s_0)} \pmod q$; canceling $\mC_F^{(s_0)}\widetilde{\mV}_{\vecb{c}^{(s_0)}}$ leaves $\mB\vecb{z}_{s_0}(\vecb{c}^{(s_0)}) \equiv -\Gtight\vecb{e}_{s_0} \pmod q$. Stacking the columns yields $\mZ_{F,\mC}$ with $\mB\mZ_{F,\mC} \equiv -\Gtight \pmod q$. Across all $s\in[m_{\mathrm{g}}]$, $\vecb{z}_{s_0}$ sums at most $m_{\mathrm{g}}\cdot (m_{\mathrm{com}} m_{\mathrm{g}} k^2) = m_{\mathrm{com}} m_{\mathrm{g}}^2 k^2$ opening blocks plus one column of $\mZ_{\mD}\mW_{\vecb{c}^{(s_0)}}$, proving~\eqref{eq:trapdoor}. Finally, $\mB\mK \equiv [\mB - \Gtight\Gtight^{-1}(\mB) \mid \Gtight\mS] \equiv \mathbf{0} \pmod q$; if $\vecb{y}^\top\mK = \mathbf{0}$ over $\Q$, invertibility of $\mS$ (\cref{lem:gadget-S}) forces $\vecb{y}^\top\mZ_{F,\mC} = \mathbf{0}$ and hence $\vecb{y}^\top = \mathbf{0}$, so $\rank_{\Q}(\mK) = K$. The norm bound follows because $\Gtight^{-1}(\mB)$ is binary of height $m_{\mathrm{g}}$ and each column of $\mS$ has $\ell_1$-norm at most $k+1 \le 2m_{\mathrm{g}}$.
+\end{proof}
+
+\subsection{Carry-Propagating Layered Branching Programs}
+\label{subsec:division-free}
+
+To instantiate \cref{lem:r-ary-ind} without general integer division~\cite{HAB02} or Barrington's conversion~\cite{Bar86}, we compute bit $j \in [k]$ of the bounded bilinear modular sum
+\begin{equation}
+\label{eq:modsum}
+S(\vecb{b}^{(0)},\dots,\vecb{b}^{(r-1)}) := \Biggl(\sum_{\vecb{a}\in[\ell_{\mathrm{ch}}]^r}\Bigl(\prod_{d=0}^{r-1} b^{(d)}_{a_d}\Bigr) v_{\vecb{a}}\Biggr) \bmod q, \qquad v_{\vecb{a}} \in \{0,\dots,q-1\}
+\end{equation}
+for $M := \ell_{\mathrm{ch}}^r$ fixed public coefficients $v_{\vecb{a}}$ using carry-propagating layered branching programs (\cref{fig:dualcarry}).
+
+\begin{theorem}[Carry-propagating layered branching programs]
+\label{thm:bfbp}
+Fix $q \ge 2$, $k = \ceil{\log_2 q}$, $r \ge 2$, $M = \ell_{\mathrm{ch}}^r$, and $\sigma_r(\ell_{\mathrm{ch}}) := \sum_{d=1}^r \ell_{\mathrm{ch}}^d$. Every target bit $f_{i,j}(\vecb{y}) = u_{\vecb{x},i}\cdot b_{\vecb{x},j}$ in \cref{lem:r-ary-ind} is computed by an explicitly constructible (in $\poly(M,k)$ deterministic time) layered branching program with length $T^{(r)}$ and width $W^{(r)}$ bounded by:
+\begin{enumerate}
+  \item For $q = 2^k$: $T^{(r)} \le 2k\sigma_r(\ell_{\mathrm{ch}})$ and $W^{(r)} \le 2^r M$.
+  \item For arbitrary $q \ge 2$: $T^{(r)} \le 2(k+1)\sigma_r(\ell_{\mathrm{ch}})$ and $W^{(r)} \le 13\cdot 2^r M^2$ (width independent of $q$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!65, fill=gray!5, rounded corners=1.5pt,
+              align=center, font=\footnotesize, inner sep=4pt,
+              minimum height=11.5mm},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick, draw=black!75},
+  lab/.style={font=\footnotesize\bfseries, text=black!80}]
+  \node[lab, anchor=west] at (2.15,2.50) {Pass 1: approximate quotient};
+  \node[box, text width=44mm] (p1) at (4.45,1.35) {Scan $\vecb{a}\in[\ell_{\mathrm{ch}}]^r$\\ accumulate $\widetilde{S}=\sum (\prod_d b^{(d)}_{a_d})\floor{v_{\vecb{a}}/2^s}$};
+  \node[box, text width=35mm] (p2) at (9.45,1.35) {Fold $\widetilde{S}\mapsto\widehat{Q}$\\ into final transition\\ $Q\in\{\widehat{Q},\widehat{Q}+1\}$};
+  \draw[arr] (p1) -- (p2);
+  \node[lab, anchor=west] at (0.05,-0.25) {Pass 2: dual-carry subtraction (bit layers $t=0,\dots,k'-1$)};
+  \node[box, text width=27mm] (q1) at (1.50,-1.60) {Scan layer $t$\\ add $\mathrm{bit}_t(v_{\vecb{a}})$\\ to both $c_0$ and $c_1$};
+  \node[box, text width=36mm] (q2) at (5.40,-1.60) {Folded end of layer\\ add $\mathrm{bit}_t(A_i)$, record $o_i$ at $t=j$,\\ shift $(c_0,c_1)\leftarrow(\floor{c_0/2},\floor{c_1/2})$};
+  \node[box, text width=32mm] (q3) at (9.45,-1.60) {Stored state\\ $(\widehat{Q},c_0,\delta,o_0,o_1)$\\ $\delta\in\{-1,0,+1\}$, $c_0\le 2M-1$};
+  \node[box, text width=23mm] (q4) at (12.85,-1.60) {Output\\ $c_{1,k'}=1\Rightarrow o_1$\\ $c_{1,k'}=0\Rightarrow o_0$};
+  \draw[arr] (q1) -- (q2);
+  \draw[arr] (q2) -- (q3);
+  \draw[arr] (q3) -- (q4);
+  \draw[arr] (p2.south) -- node[right, font=\scriptsize, pos=0.58] {pass $\widehat{Q}$} (q3.north);
+  \node[font=\footnotesize, align=center] at (7.20,-3.05)
+    {$A_0=2^{k'}-\widehat{Q}q$, \quad $A_1=2^{k'}-(\widehat{Q}+1)q$, \quad $c_1=c_0+\delta$ \quad (layers $t\ge k$ read only zero bits)};
+\end{tikzpicture}
+\caption{Two-pass branching program for one output bit of $S_{\mathrm{int}}\bmod q$ (\cref{thm:bfbp}, Case~2). Pass~1 computes $\widehat{Q}$ with $Q\in\{\widehat{Q},\widehat{Q}+1\}$; Pass~2 tracks both candidate subtractions with $c_0\le 2M-1$ and $\abs{\delta}\le 1$.}
+\label{fig:dualcarry}
+\end{figure}
+
+\begin{proof}
+Evaluate $b_{\vecb{x},j}$ first; if it is $0$, transition to a dead $0$-sink, otherwise evaluate $u_{\vecb{x},i}$ (at most $2\times$ the length of one bit of~\eqref{eq:modsum}, same width; raw input bits and the trailing $1$ need at most $1$ read layer). Deterministic state updates between two reads fold into the preceding transition layer with no extra layers. Scanning all $\vecb{a}\in[\ell_{\mathrm{ch}}]^r$ in lexicographic order reads $b^{(0)}_{a_0}$ ($\ell_{\mathrm{ch}}$ times), $b^{(1)}_{a_1}$ ($\ell_{\mathrm{ch}}^2$ times), \dots, $b^{(r-1)}_{a_{r-1}}$ ($\ell_{\mathrm{ch}}^r$ times)---using $\sigma_r(\ell_{\mathrm{ch}})$ layers per scan---while storing the $r-1$ outer prefix-product bits $(p_0,\dots,p_{r-2})\in\{0,1\}^{r-1}$ ($p_d = \prod_{e=0}^d b^{(e)}_{a_e}$), multiplying width by at most $2^{r-1}$.
+
+\emph{Case~1 ($q = 2^k$).} Sweep bit layers $t = 0,\dots,j$ LSB-to-MSB maintaining carry $c \ge 0$ (initially $0$). In layer $t$, scan $\vecb{a}$ and add $(\prod_d b^{(d)}_{a_d})\mathrm{bit}_t(v_{\vecb{a}})$ to $c$; at the end of layer $t < j$, fold $c \leftarrow \floor{c/2}$ and reset prefix bits. Inductively $c \le M-1$ entering layer $t$, at most $2M-2$ before the final leaf ($2M-1$ values), and $\le \floor{(2M-1)/2} = M-1$ after shifting. Output $c\bmod 2$ at layer $j$. Length per bit is $(j+1)\sigma_r(\ell_{\mathrm{ch}}) \le k\sigma_r(\ell_{\mathrm{ch}})$, and width (including the dead sink) is at most $2^{r-1}(2M-1) + 1 < 2^r M$.
+
+\emph{Case~2 (arbitrary $q \ge 2$).} Set $s := \max(0,\, k - 1 - \ceil{\log_2(M+1)})$. Since $2^{k-1} < q \le 2^k$ and $2^{\ceil{\log_2(M+1)}} \le 2M$: if $s = 0$, then $q \le 4M$ and $\floor{v_{\vecb{a}}/2^s} = v_{\vecb{a}}$; if $s > 0$, then $M\cdot 2^s < 2^{k-1} < q$ and $\floor{(q-1)/2^s} < 2^{k-s} \le 4M$. In \emph{Pass~1}, scan $\vecb{a}$ once to accumulate $\widetilde{S} := \sum_{\vecb{a}}(\prod_d b^{(d)}_{a_d})\floor{v_{\vecb{a}}/2^s}$. Every summand is at most $4M-1$, so $0 \le \widetilde{S} < 4M^2$ and $0 \le S_{\mathrm{int}} - 2^s\widetilde{S} \le M(2^s-1) < q$. Folding $\widetilde{S} \mapsto \widehat{Q} := \floor{2^s\widetilde{S}/q} \in [M]$ into the final transition gives $\widehat{Q}q \le 2^s\widetilde{S} \le S_{\mathrm{int}} < 2^s\widetilde{S} + q < (\widehat{Q}+2)q$, so $Q = \floor{S_{\mathrm{int}}/q} \in \{\widehat{Q}, \widehat{Q}+1\}$.
+
+In \emph{Pass~2}, let $k' := \ceil{\log_2((M+1)q)}$, $A_0 := 2^{k'} - \widehat{Q}q \in (0, 2^{k'}]$, and $A_1 := 2^{k'} - (\widehat{Q}+1)q \in (0, 2^{k'})$. Sweep bit layers $t = 0,\dots,k'-1$ storing $(\widehat{Q}, c_0, \delta, o_0, o_1)$ with $c_1 := c_0 + \delta$: scan $\vecb{a}$ adding $(\prod_d b^{(d)}_{a_d})\mathrm{bit}_t(v_{\vecb{a}})$ to both $c_0$ and $c_1$ (keeping $\delta$ constant), then fold into the final leaf transition: add $\mathrm{bit}_t(A_i)$ to $c_i$, record $o_i \leftarrow c_i\bmod 2$ if $t=j$, right-shift $c_i \leftarrow \floor{c_i/2}$, update $\delta \leftarrow c_1 - c_0$, and reset prefix bits.
+
+Let $S_{<t} := \sum_{\vecb{a}}(\prod_d b^{(d)}_{a_d})(v_{\vecb{a}}\bmod 2^t)$. Inductively, entering layer $t$,
+\[
+c_{i,t} = \left\lfloor \frac{S_{<t} + (A_i\bmod 2^t)}{2^t}\right\rfloor \qquad (i \in \{0,1\}).
+\]
+Because $S_{<t}$ is shared and $\abs{(A_1\bmod 2^t) - (A_0\bmod 2^t)} < 2^t$, the two fractions differ by less than $1$, forcing $\delta = c_{1,t} - c_{0,t} \in \{-1,0,+1\}$ ($3$ values) at every stored boundary. Since $0 \le S_{<t} \le M(2^t-1)$ and $A_0\bmod 2^t < 2^t$, we have $c_{0,t} \le M$ entering layer $t$, $0 \le c_0 \le 2M-1$ ($2M$ values) at every stored intermediate state, and unshifted peak $\le 2M+1$ inside the final transition before shifting back to $[0,M]$. For $t \ge k$, every $v_{\vecb{a}} < q \le 2^k$ has $\mathrm{bit}_t(v_{\vecb{a}}) = 0$, so layers $t = k,\dots,k'-1$ fold into the final deterministic transition. Thus one bit uses at most $(k+1)\sigma_r(\ell_{\mathrm{ch}})$ read layers (at most $2(k+1)\sigma_r(\ell_{\mathrm{ch}})$ for $u_{\vecb{x},i}b_{\vecb{x},j}$). At $t = k'$, $S_{<k'} = S_{\mathrm{int}}$ and $-2^{k'} < -q \le S_{\mathrm{int}} - (\widehat{Q}+1)q < q < 2^{k'}$, so $c_{1,k'} = 1 + \floor{(S_{\mathrm{int}} - (\widehat{Q}+1)q)/2^{k'}} \in \{0,1\}$ equals $1$ iff $S_{\mathrm{int}} \ge (\widehat{Q}+1)q$. Returning $o_{c_{1,k'}}$ therefore yields $\mathrm{bit}_j(S_{\mathrm{int}}\bmod q)$. Including the dead sink, Pass~2 width is at most $M(2M)\cdot 3\cdot 4\cdot 2^{r-1} + 1 = 12\cdot 2^r M^2 + 1 \le 13\cdot 2^r M^2$ (and Pass~1 uses at most $2\cdot 2^r M^2 + 1$).
+\end{proof}
+
+\subsection{Explicit Norm Bound and Optimal Arity}
+\label{subsec:explicit-C}
+
+\begin{theorem}[Explicit norm bound and optimal arity]
+\label{thm:explicit-C}
+In the setting of \cref{lem:r-ary-ind,thm:direct-diag,thm:bfbp}, put $\ell_b := m_{\mathrm{com}} m_{\mathrm{g}} k + 1$, $N_s := m_{\mathrm{g}}\ell_b^r$, $B_{\mathrm{mx},1} := B_{\mathrm{mx}}(2^r m_{\mathrm{g}})$, $B_{\mathrm{mx}} := B_{\mathrm{mx}}(N_s)$, $T^{(r)} := 2k\sigma_r(\ell_b)$ for $q = 2^k$ (or $2(k+1)\sigma_r(\ell_b)$ in general, with $T_1^{(r)}$ defined analogously at $\ell_{\mathrm{ch}} = 2$), $\Lambda_r := T^{(r)} m_{\mathrm{com}} m_{\mathrm{g}} k \ell_b^r$, and $h := \max(1, \ceil{\log_r(m_{\mathrm{com}} m_{\mathrm{g}}^2)})$. Then
+\begin{equation}
+\label{eq:exact-bound}
+\norminf{\mZ_{F,\mC}} \le m_{\mathrm{com}} m_{\mathrm{g}}^2 k^2 \cdot \Lambda_r^{h-1}\cdot \Bigl(\bigl(T_1^{(r)} m_{\mathrm{com}} m_{\mathrm{g}} + 1\bigr)2^r B_{\mathrm{mx},1} + \frac{2}{k} B_{\mathrm{mx}}\Bigr) + \ell_b^r B_{\mathrm{mx}}.
+\end{equation}
+Writing $\mu := \log_2 m_{\mathrm{com}}$, $\nu := \log_2 m_{\mathrm{g}}$, and $\kappa := \log_2 k$, for $B_{\mathrm{mx}} = \poly(m,k)$ this yields
+\begin{equation}
+\label{eq:asymp-general-dims}
+\log_2\norminf{\mZ_{F,\mC}} \le \frac{(2r+1)(\mu^2 + 3\mu\nu + 2\nu^2) + (2r+2)(\mu + 2\nu)\kappa}{\log_2 r} + O\bigl((\mu+\nu+\kappa)\log(k\log m) + \log B_{\mathrm{mx}}\bigr).
+\end{equation}
+At $m_{\mathrm{com}} = m_{\mathrm{g}} = m$ ($1 \le k \le m$), the leading term is $\frac{6(2r+1)}{\log_2 r}\log_2^2 m + \frac{6(r+1)}{\log_2 r}\log_2 m\log_2 k$. Among integers $r \ge 2$, both $C(r) := 6(2r+1)/\log_2 r$ (for $k = m^{o(1)}$) and the universal $k \le m$ coefficient $6(3r+2)/\log_2 r$ are uniquely minimized at $r = 3$:
+\[
+C(3) = \frac{42}{\log_2 3} < 26.50 \;<\; C(4) = 27.00 \;<\; C(5) = \frac{66}{\log_2 5} < 28.43 \;<\; C(2) = 30.00,
+\]
+with universal $k \le m$ coefficient $66/\log_2 3 < 41.65$ (and narrow $m_{\mathrm{com}} = 1$ coefficients $14/\log_2 3 < 8.84$ for $k = m^{o(1)}$ and $30/\log_2 3 < 18.93$ for $k \le m$). We denote the $r = 3$ exponents by $D_3(m,k) := (42/\log_2 3)\log_2^2 m + (24/\log_2 3)\log_2 m\log_2 k + O(\log m\log(k\log m))$ and $D_{\mathrm{narrow}}(m,k) := (14/\log_2 3)\log_2^2 m + (16/\log_2 3)\log_2 m\log_2 k + O(\log m\log(k\log m))$.
+\end{theorem}
+\begin{proof}
+Unrolling~\eqref{eq:rec-step} yields $B(r^h) \le \Lambda_r^{h-1} B(r) + (\frac{\Lambda_r}{k} + \ell_b^r)B_{\mathrm{mx}}\sum_{j=0}^{h-2}\Lambda_r^j$. Since $r,\ell_b \ge 2$ imply $T^{(r)} \ge 2k(\ell_b + \ell_b^2) \ge 12k$ and $\Lambda_r \ge 12k\ell_b^r \ge 48$, we have $\frac{1}{k}(1 + \frac{k\ell_b^r}{\Lambda_r})\frac{1}{1-\Lambda_r^{-1}} < \frac{2}{k}$, yielding~\eqref{eq:exact-bound} via~\eqref{eq:rec-base} and~\eqref{eq:trapdoor}. Using $h = (\mu + 2\nu)/\log_2 r + O(1)$ and $\log_2\Lambda_r = (2r+1)(\mu+\nu+\kappa) + \kappa + O(\log(k\log m))$ gives~\eqref{eq:asymp-general-dims}. Setting $(\mu,\nu) = (\log_2 m, \log_2 m)$ and $(0, \log_2 m)$ produces the stated coefficients. Finally, $f(x) = (2x+1)/\ln x$ has derivative $(2\ln x - 2 - 1/x)/(\ln x)^2$, vanishing at $x^* \approx 3.17$, and checking $r \in \{2,3,4,5\}$ establishes $r = 3$ as the unique integer minimizer (equivalently $r^7 < 3^{2r+1}$ for all $r\ge 2, r\neq 3$; similarly $r^{11} < 3^{3r+2}$ and $r^{15} < 3^{4r+3}$ for the universal $k\le m$ envelopes).
+\end{proof}
+
+\begin{remark}[Uncached variant]
+\label{rem:direct-Mprime}
+Because each level of \cref{lem:r-ary-ind} evaluates only single-layer BPs (depth~$1$), one may alternatively apply Steps~2--3 directly to each node's difference matrix $\mM'$ without expanding into $\{\mU_{i,j,\tau}\}$, staying in deterministic polynomial time while replacing $m_{\mathrm{com}} m_{\mathrm{g}} k$ in $\Lambda_r$ by $m_{\mathrm{g}}$. At $m_{\mathrm{com}} = m_{\mathrm{g}} = m$ and $r = 3$, this lowers the leading exponent to $39/\log_2 3 < 24.61$ for $k = m^{o(1)}$, $60/\log_2 3 < 37.86$ for $k \le m$, and $28/\log_2 3 < 17.67$ for narrow universal ($m_{\mathrm{com}} = 1$, $k \le m$).
+\end{remark}
+
+% ============================================================================
+\section{Strengthening the Attack}
+\label{sec:strengthening}
+% ============================================================================
+
+\subsection{Independence from \texorpdfstring{$\mR$}{R} and \texorpdfstring{$\sigma$}{sigma}}
+
+\begin{theorem}[Deterministic $\mR$-independence]
+\label{thm:R-indep}
+Fix $n \ge 1$, $q \ge 2$, $m \ge nk$ with $m = \poly(\lambda)$, and $L \ge 2m^2$. For every $(\mW,\mR) \in \Zq^{n\times Lm}\times\Zq^{m\times Lm}$---including uniformly random $\mR \bmod q$---instantiating \cref{thm:direct-diag} with \cref{thm:matcom} (Part~1) and \cref{thm:bfbp} runs in deterministic time $\poly(m, \log q)$ and outputs $\mZ_{F,\mC} \in \Z^{L^2 m \times m_{\mathrm{g}}}$ and a rank-$(L^2 m)$ kernel $\mK$ with $\mB\mZ_{F,\mC} \equiv -\Gtight \pmod q$, $\mB\mK \equiv \mathbf{0} \pmod q$, and $\log_2\norminf{\mK} \le D_3(m,k)$ (at $r = 3$, or $24.61\log_2^2 m$ uncached when $k = m^{o(1)}$), with no dependence on $\norminf{\mR}$ or $\sigma$.
+\end{theorem}
+\begin{proof}
+By \cref{thm:matcom} (Part~1), $B_{\mathrm{mx}}^{\mathrm{dec}}(N_s) \le 1 + \kappa_q\ceil{\log_2\max(1, N_s/(2m))}$ for every $\mR$. The matrix $\mR$ appears only inside $\Vmx_{N_s} \bmod q$ (consumed through binary decompositions and branching-program tables) and never multiplies an integer opening. No Gaussian tail bound is invoked; the norm bound follows from \cref{thm:direct-diag,thm:explicit-C}. (By contrast, in uniform-$\mB$ succinct SIS, \cref{thm:matcom} Part~2 genuinely scales linearly with $B_{\mT}$.)
+\end{proof}
+
+\subsection{Sub-Quadratic Block-Count Thresholds}
+
+Two observations lower the threshold $L \ge 8m^2$ of~\cite{HSWW26} (and $2m^2$ of~\cite{Wee25a}): (i) compressing $L_{\mathrm{base}} := m_{\mathrm{com}} + \Delta$ columns to $m_{\mathrm{com}}$ ($1 \le \Delta \le m_{\mathrm{com}}$) while passing remainder columns through unchanged, and (ii) using base-$b$ digits ($b := \ceil{q^{1/r_b}}$), since~\eqref{eq:wee-base} is linear over all $\vecb{x} \in \Z^{L_0}$.
+
+\begin{theorem}[Sub-quadratic block thresholds]
+\label{thm:lower-L}
+Fix integers $1 \le \Delta \le m_{\mathrm{com}}$ and $r_b \ge 1$, and set $b := \ceil{q^{1/r_b}}$ and $L_{\mathrm{base}} := m_{\mathrm{com}} + \Delta$. Define the radix-dependent sparsity $\kappa_{q,b} := \max_{0\le t < r_b,\, 0\le \omega < k} \sum_{\tau=0}^{k-1} \mathrm{bit}_\omega((b^t 2^\tau)\bmod q) \le k$ (note $\kappa_{q,b} = 1$ when $q = 2^k$ and $b$ is a power of~$2$).
+\begin{enumerate}
+  \item \textbf{(Decomposed):} For any $L \ge L_0 := r_b n(m + \Delta)$ and arbitrary $(\mW,\mR)$, there is a width-$m$ linear matrix commitment (\cref{def:lmc}) over $\mB \in \Zq^{n\times L^2 m}$ with
+  \[
+  B_{\mathrm{mx}}^{(\Delta,b)}(N) \le \Bigl(\Bigl\lfloor \frac{2m}{\Delta}\Bigr\rfloor + 2\Bigr)(b-1)\kappa_{q,b}\cdot R_\Delta(N),
+  \qquad R_\Delta(N) \le \Bigl\lceil \frac{m+\Delta}{\Delta}\ln\max(1, N-m)\Bigr\rceil + 2.
+  \]
+  At $m \ge 2$, $\Delta = 1$, and $r_b = \ceil{\log_m q}$ ($b \le m$), this yields $B_{\mathrm{mx}} = O(m^3 k\log N)$ at $L \ge n(m+1)\ceil{\log_m q}$, which is $O(mn\log m)$ for quasi-polynomial $q = 2^{O(\log_2^2 m)}$ and $O(mn)$ for $q = \poly(m)$.
+  \item \textbf{(Succinct, narrow hints):} For $(\mB, \mW, \mT)$ with $\mW \in \Zq^{\ell n \times k_{\mW}}$ and $\ell \ge r_b n(k_{\mW} + \Delta)$, there is a width-$k_{\mW}$ linear matrix commitment with $B_{\mathrm{mx}} = \poly(m, k_{\mW}, b, \log N)\cdot B_{\mT}$. For $k_{\mW} = 1$ and $\Delta = 1$, setting $r_b = \ceil{\log_m q}$ gives $\ell \ge 2n\ceil{\log_m q}$ with polynomial $B_{\mathrm{mx}}$, while $r_b = 2$ gives the $q$-independent threshold $\ell = 4n$ with $B_{\mathrm{mx}} = \poly(m)\sqrt{q}\,B_{\mT}$ (breaking instances whenever $\beta \ge \poly(m)\sqrt{q}\,B_{\mT}\cdot 2^{D_{\mathrm{narrow}}(m,k)}$ and $q > \poly(m)\,B_{\mT}^2\cdot 2^{2D_{\mathrm{narrow}}(m,k)}$, as $\log B_{\mathrm{mx}}$ enters additively in~\eqref{eq:asymp-general-dims}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Step~1 (base-$b$ compression).} Let $\mJ^{(b)} \in \{0,1\}^{(L_0 m)\times (L_{\mathrm{base}} k)}$ have $m$-row block $a = (j,i,t) \in [L_{\mathrm{base}}]\times[n]\times[r_b]$ equal to $\mG_{\mathrm{pad}}^{-1}(b^t\vecb{e}_i\vecb{e}_j^\top\mG_{L_{\mathrm{base}}}\bmod q)$. As in \cref{lem:J-sparsity}, each row has support inside one $k$-column block and $\ell_1$-norm at most $\kappa_{q,b}$. Writing each entry of $\mM \in \Zq^{n\times L_{\mathrm{base}}}$ in base $b$ gives $\vecb{x} \in \{0,\dots,b-1\}^{L_0}$ with $(\vecb{x}^\top\otimes\mG)\mJ^{(b)} \equiv \mM\mG_{L_{\mathrm{base}}} \pmod q$. By~\eqref{eq:wee-base}, $\mC_{\mathrm{base}}\mV_{\mathrm{base}} \equiv \mM\mG_{L_{\mathrm{base}}} - \mB^{(0)}\mZ_{\mathrm{base}} \pmod q$ with $\mV_{\mathrm{base}} := -\mR^{(0)}\mJ^{(b)}$ and $\max_\rho \normone{\mZ_{\mathrm{base}}[\rho,:]} \le (b-1)\kappa_{q,b}$.
+
+\emph{Step~2 (pass-through loop and round bound).} Start at $(\mC^{(0)}, \mV^{(0)}, \mZ^{(0)}) := (\mM, \mI_N, \mathbf{0})$ with width $W_0 = N$ (if $N < m_{\mathrm{com}}$, zero-pad to $m_{\mathrm{com}}$ and stop). While $W_t > m_{\mathrm{com}}$: if $W_t < L_{\mathrm{base}}$, zero-pad to $L_{\mathrm{base}}$ and perform one final compression to $m_{\mathrm{com}}$; otherwise partition $\mC^{(t)}$ into $g_t := \floor{W_t/L_{\mathrm{base}}}$ chunks of width $L_{\mathrm{base}}$ plus $W_t \bmod L_{\mathrm{base}}$ remainder columns passed through unchanged, compress each full chunk $(\mC'_g, \mZ'_g)$ with $\mX_g := \mG_{\mathrm{tight},L_{\mathrm{base}}}^{-1}(\mV^{(t)}_g \bmod q)$, replace $\mV^{(t)}_g \mapsto \mV_{\mathrm{base}}\mX_g$, and add $\mZ'_g\mX_g$ to $\mZ^{(t)}$. Using $\floor{W_t/L_{\mathrm{base}}} \ge (W_t - (L_{\mathrm{base}}-1))/L_{\mathrm{base}}$, we get $W_{t+1} - (L_{\mathrm{base}}-1) \le \frac{m_{\mathrm{com}}}{m_{\mathrm{com}}+\Delta}(W_t - (L_{\mathrm{base}}-1))$. Since $\ln(\frac{m_{\mathrm{com}}+\Delta}{m_{\mathrm{com}}}) > \frac{\Delta}{m_{\mathrm{com}}+\Delta}$, $W_t$ falls below $L_{\mathrm{base}}$ in at most $\ceil{\frac{m_{\mathrm{com}}+\Delta}{\Delta}\ln\max(1, N-m_{\mathrm{com}})} + 1$ rounds, plus one final padded round.
+
+\emph{Step~3 (support-interval invariant).} Track the contiguous row interval $[a_t, b_t]$ supporting any column $j \in [N]$ of $\mV^{(t)}$, with length $\lambda_t := b_t - a_t + 1$ ($\lambda_0 = 1$). Let $c_t$ be the number of compressed chunks meeting $[a_t, b_t]$ and $x_{\mathrm{rem}} < L_{\mathrm{base}}$ the number of rows in the remainder, so $\lambda_{t+1} = c_t m_{\mathrm{com}} + x_{\mathrm{rem}}$:
+\begin{itemize}
+  \item If $c_t = 0$, $\lambda_{t+1} = \lambda_t$.
+  \item If $c_t \ge 1$ and $x_{\mathrm{rem}} = 0$, then $c_t \le \floor{(\lambda_t-1)/L_{\mathrm{base}}} + 2 \le \lambda_t/L_{\mathrm{base}} + 2$, so $\lambda_{t+1} \le \frac{m_{\mathrm{com}}}{L_{\mathrm{base}}}\lambda_t + 2m_{\mathrm{com}}$.
+  \item If $c_t \ge 1$ and $x_{\mathrm{rem}} > 0$, then $[a_t,b_t]$ abuts the remainder and meets at most one partial chunk on the left, so $c_t \le \ceil{(\lambda_t - x_{\mathrm{rem}})/L_{\mathrm{base}}} \le (\lambda_t - x_{\mathrm{rem}} - 1)/L_{\mathrm{base}} + 1$. Using $x_{\mathrm{rem}} < L_{\mathrm{base}}$ and $\Delta \le m_{\mathrm{com}}$, $\lambda_{t+1} \le \frac{m_{\mathrm{com}}}{L_{\mathrm{base}}}\lambda_t + \frac{\Delta}{L_{\mathrm{base}}}x_{\mathrm{rem}} + m_{\mathrm{com}} < \frac{m_{\mathrm{com}}}{L_{\mathrm{base}}}\lambda_t + m_{\mathrm{com}} + \Delta \le \frac{m_{\mathrm{com}}}{L_{\mathrm{base}}}\lambda_t + 2m_{\mathrm{com}}$.
+\end{itemize}
+Inductively, $\lambda_t \le 2m_{\mathrm{com}} L_{\mathrm{base}}/\Delta$ for all $t$, whence $c_t \le \floor{(\lambda_t-1)/L_{\mathrm{base}}} + 2 \le \floor{2m_{\mathrm{com}}/\Delta} + 2$. Thus each round adds at most $(\floor{2m_{\mathrm{com}}/\Delta}+2)(b-1)\kappa_{q,b}$ to $\norminf{\mZ}$. Setting $\Vmx_N := \mV^{(R_\Delta)}\bmod q$, negating $\mZ^{(R_\Delta)}$, and embedding its $L_0^2 m$ rows into $\mB$ completes Part~1. Part~2 follows identically with $(\mT_{\mathrm{top},i}, \mT_{\mathrm{bot}})$ in place of $(-\mI, -\mR^{(0)})$.
+\end{proof}
+
+\subsection{The Lower Boundary at \texorpdfstring{$L = 1$}{L = 1} and LWE Recovery}
+
+\begin{theorem}[The case $L = 1$]
+\label{thm:L1-hard}
+Fix $n = \omega(\log\lambda)$, $q \ge 2$, $k = \ceil{\log_2 q}$, and $m \ge 2nk + \omega(\log\lambda)$ with $m = \poly(\lambda)$.
+\begin{enumerate}
+  \item \textbf{($1$-succinct $\equiv$ plain for all $q \ge 2$):} Extending~\cite[Rem.~1]{Wee24}, for any $k_{\mW} \ge 2nk + \omega(\log\lambda)$ ($k_{\mW} = \poly(\lambda)$) and $\sigma_{\mathrm{T}} \ge \omega(\sqrt{\log(\lambda+m+k_{\mW})})\cdot\sqrt{nk(k_{\mW}-nk)}$, $1$-succinct SIS (resp.\ LWE) over $\Zq$ is tightly equivalent in PPT to plain SIS (resp.\ LWE) with parameters $(n,m,q)$.
+  \item \textbf{($1$-decomposed vs.\ plain):} Let $p_{\GL}(m,q) := \Pr_{\mU\xleftarrow{\$}\Zq^{m\times m}}[\mU\in\GL_m(\Zq)] = \prod_{p\mid q}\prod_{i=1}^m (1 - p^{-i})$ (over distinct primes $p\mid q$). For prime powers $p_{\GL}(m,q) > 0.2887$, and for all $q \ge 2$, $p_{\GL}(m,q) \ge (\prod_{i=2}^\infty \zeta(i)^{-1})\frac{\varphi(q)}{q} \approx 0.435757\frac{\varphi(q)}{q} = \Omega(1/\log\log q)$. Under uniform $\mR$ (or $\sigma \ge q\eta_\varepsilon(\Z^m)$), if $p_{\min}(q) = \lambda^{\omega(1)}$ then plain SIS/LWE reduces tightly to $1$-decomposed SIS/LWE; for arbitrary $q$, any $1$-decomposed solver with success probability $1 - p_{\GL}(m,q) + 1/\poly(\lambda)$ solves plain SIS/LWE. Conversely, whenever $\sigma \ge \omega(\sqrt{\log(\lambda+m)})$ (or $\mR \in \GL_m(\Zq)$ is fixed), $\mB = \mW\mR + \mG \bmod q$ is within $\negl(\lambda)$ of uniform, reducing $1$-decomposed SIS/LWE to plain SIS/LWE.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part~1.} Marginalizing $(\mW,\mT)$ leaves $\mB$ uniform conditioned on surjectivity onto $\Zq^n$; by a union bound over the at most $k$ prime divisors $p\mid q$, failure probability is at most $\sum_{p\mid q}\sum_{j=m-n+1}^m p^{-j} < k\cdot 2^{n-m} = \negl(\lambda)$. Conversely, given plain $\mA \xleftarrow{\$} \Zq^{n\times m}$ (and optionally $\vecb{v}^\top = \vecb{s}^\top\mA + \vecb{e}^\top \bmod q$), sample $\overline{\mW} \xleftarrow{\$} \Zq^{n\times(k_{\mW}-nk)}$ and binary $\mR_{\mW} \xleftarrow{\$} \{0,1\}^{(k_{\mW}-nk)\times nk}$, and set $\mW := [\overline{\mW} \mid \Gtight - \overline{\mW}\mR_{\mW}]$ with trapdoor $\mT_{\mW} := [\mR_{\mW};\,\mI_{nk}]$. Every nonzero $\vecb{r}-\vecb{r}' \in \{-1,0,1\}^{k_{\mW}-nk}$ has a $\pm 1 \in \Zq^\times$ coordinate, so $\vecb{r}\mapsto\overline{\mW}\vecb{r}\bmod q$ is strictly $2$-universal for every $q \ge 2$; since $k_{\mW}-nk \ge nk + \omega(\log\lambda)$, the leftover hash lemma makes $\mW$ within $\negl(\lambda)$ of uniform (and deterministically surjective). Moreover $s_1(\mR_{\mW}) \le \|\mR_{\mW}\|_F \le \sqrt{nk(k_{\mW}-nk)}$, so $\sigma_{\mathrm{T}} \ge \sqrt{5}\sqrt{s_1(\mR_{\mW})^2+1}\cdot\omega(\sqrt{\log(\lambda+m+k_{\mW})}) \ge \eta_\varepsilon(\Lambda^\perp(\mW))$ for $\varepsilon = \negl(\lambda)$; sampling $\mT_1 \leftarrow \Dgauss_{\Z,\sigma_{\mathrm{T}}}^{m\times m_{\mathrm{g}}}$ and $\mT_2 \leftarrow \mW_{\sigma_{\mathrm{T}}}^{-1}(\Gtight - \mA\mT_1\bmod q)$~\cite{MP12} (invoking~\cite[Lem.~2.10]{WW23b}, which requires only surjectivity of $\mW$ onto $\Zq^n$) yields a valid $1$-succinct instance.
+
+\emph{Part~2.} By CRT, $\GL_m(\Zq) \cong \prod_{p^e\|q}\GL_m(\Z_{p^e})$, giving the product formula for $p_{\GL}(m,q)$. For prime powers $p_{\GL}(m,p^e) > \prod_{i=1}^\infty (1-2^{-i}) > 0.2887$; for composite $q$, factoring out $\prod_{p\mid q}(1-p^{-1}) = \varphi(q)/q$ and extending the remaining product over all primes gives $p_{\GL}(m,q) \ge \frac{\varphi(q)}{q}\prod_{i=2}^\infty \prod_p(1-p^{-i}) = \frac{\varphi(q)}{q}\prod_{i=2}^\infty\zeta(i)^{-1} > 0.435757\,\varphi(q)/q$. On $E = \{\mR \in \GL_m(\Zq)\}$, setting $\mW := (\mA-\mG)\mR^{-1}\bmod q$ maps plain $\mA$ bijectively to a $1$-decomposed instance; when $p_{\min}(q) = \lambda^{\omega(1)}$, $1 - p_{\GL}(m,q) \le \sum_{p\mid q} 1/(p-1) = \negl(\lambda)$, and in general success probability $1 - p_{\GL}(m,q) + \delta$ yields success $\ge \delta/p_{\GL}(m,q)$ on $E$. (For prime $q$ and small Gaussian $\mR$, plain LWE also reduces via Part~1 composed with~\cite[Thm.~4.2]{AMR25a} or~\cite[Thms.~3--4]{MS26}.)
+
+Conversely, for fixed $\mR \in \GL_m(\Zq)$, $\mW\mR + \mG$ is uniform. For $\mR \leftarrow \Dgauss_{\Z,\sigma}^{m\times m}$ and $d \ge 2$, Poisson summation~\cite{GPV08,MP12} gives $\rho_\sigma(d\Z+c) \le \rho_\sigma(d\Z) = 1 + 2\sum_{y\ge 1} e^{-\pi(dy)^2/\sigma^2} \le 1 + \sigma/d$ and $\rho_\sigma(\Z) > \sigma$, so $\Pr[r\equiv r'\pmod d] \le \rho_\sigma(d\Z)/\rho_\sigma(\Z) \le \frac{1}{2} + \frac{1}{\sigma}$ for independent $r,r'\leftarrow\Dgauss_{\Z,\sigma}$. For $\vecb{v} = \vecb{r}-\vecb{r}' \in \Z^m$ with $g := \gcd(v_1,\dots,v_m,q)$, $\Pr_{\mW}[\mW\vecb{v}\equiv\mathbf{0}\pmod q] = (g/q)^n$; expanding $g^n - 1 = \sum_{d\mid g,\, d\ge 2} J_n(d)$ via Jordan's totient $J_n(d) = d^n\prod_{p\mid d}(1-p^{-n}) > 0$ ($\sum_{d\mid q,\, d\ge 2} J_n(d) = q^n - 1$), Parseval's identity yields per-column distance
+\[
+\mathbb{E}_{\mW}\bigl[\Delta(\mW\vecb{r}\bmod q,\, U(\Zq^n))\bigr]
+\le \frac{1}{2}\sqrt{\sum_{d\mid q,\, d\ge 2} J_n(d)\Pr[d\mid(\vecb{r}-\vecb{r}')]}
+\le \frac{1}{2}\sqrt{q^n\Bigl(\frac{1}{2}+\frac{1}{\sigma}\Bigr)^m} = \negl(\lambda)
+\]
+for $m \ge 2nk + \omega(\log\lambda)$ and $\sigma \ge \omega(\sqrt{\log(\lambda+m)})$, and a hybrid over the $m$ columns completes the proof.
+\end{proof}
+
+\begin{remark}[Direct LWE recovery from $\mZ_{F,\mC}$]
+\label{rem:lwe-recovery}
+Given a gadget trapdoor $\mB\mZ_{F,\mC} \equiv -\Gtight \pmod q$ and an LWE sample $\vecb{v}^\top \equiv \vecb{s}^\top\mB + \vecb{e}^\top \pmod q$, projecting via $\vecb{y}^\top := -\vecb{v}^\top\mZ_{F,\mC} \bmod q \equiv \vecb{s}^\top\Gtight + \widetilde{\vecb{e}}^\top \pmod q$ ($\widetilde{\vecb{e}}^\top := -\vecb{e}^\top\mZ_{F,\mC}$) immediately recovers $\vecb{s}$ for every prime or composite $q \ge 2$ via standard gadget inversion~\cite[Sec.~4]{MP12} (without the prime-modulus SIS-to-LWE reduction cited in~\cite[Rem.~4.2]{HSWW26}). Explicitly, setting $\vecb{w}^\top := \centerq(\vecb{y}^\top\mS)$ (\cref{lem:gadget-S}) recovers $\widetilde{\vecb{e}}^\top\mS$ over $\Z$ whenever $\norminf{\widetilde{\vecb{e}}} < q/(2(k+1))$; telescoping $w_{ik+j} = 2\widetilde{e}_{ik+j} - \widetilde{e}_{ik+j+1}$ inside each $k$-block gives $N_i := w_{ik+k-1} + \sum_{j=0}^{k-2}\floor{q/2^{j+1}} w_{ik+j} = q\,\widetilde{e}_{ik}$ over $\Z$, yielding $\widehat{s}_i = (y_{ik} - N_i/q)\bmod q$ in $O(Knk)$ projection plus $O(nk)$ sparse integer operations (no rational matrix inversion). For Decision LWE with $\Pr[\norminf{\vecb{e}} > T] = \negl(\lambda)$, $2T+1 < q$, $KT\norminf{\mZ_{F,\mC}} < q/(2(k+1))$, and $K \ge \max(2n, \omega(\log\lambda))$, rejecting when $q \nmid N_i$ and accepting iff $\norminf{\centerq(\vecb{v}^\top - \widehat{\vecb{s}}^\top\mB)} \le T$ achieves advantage $1 - \negl(\lambda)$ whenever $\delta_T := q^n((2T+1)/q)^K = \negl(\lambda)$ (e.g., $2T+1 \le \sqrt{q}/2$, or $T=0$ for any $q\ge 2$).
+\end{remark}
+
+% ============================================================================
+\section{Direct Extensions}
+\label{sec:extensions}
+% ============================================================================
+
+Because \cref{thm:direct-diag} uses $\mB$ solely through \cref{def:lmc}, it applies directly---without intermediate flooding reductions---to the three families below.
+
+\begin{theorem}[Uniform-$\mB$ succinct SIS and LWE]
+\label{thm:succinct-direct}
+Let $(\mB, \mW, \mT)$ be an $\ell$-succinct SIS/LWE instance (\cref{def:succinct}) over any $q \ge 2$ with $\mB \in \Zq^{n\times m}$, $\mW \in \Zq^{\ell n \times k_{\mW}}$, $\norminf{\mT} \le B_{\mT}$, and $\ell \ge 2k_{\mW} m_{\mathrm{g}}$ (or $\ell \ge r_b n(k_{\mW} + \Delta)$ via \cref{thm:lower-L}). Instantiating \cref{thm:direct-diag} with \cref{thm:matcom} (Part~2) deterministically outputs a trapdoor $\mZ_{F,\mC} \in \Z^{m\times m_{\mathrm{g}}}$ satisfying $\mB\mZ_{F,\mC} \equiv -\Gtight \pmod q$ with norm bounded by~\eqref{eq:asymp-general-dims} at $(m_{\mathrm{com}} = k_{\mW}, m_{\mathrm{g}}, k)$ (proportional to $B_{\mT}$), and a rank-$m$ SIS kernel $\mK$ with $\norminf{\mK} \le 1 + 2m_{\mathrm{g}}\norminf{\mZ_{F,\mC}}$. By \cref{rem:lwe-recovery}, this also breaks Search/Decision $\ell$-succinct LWE whenever $m\norminf{\vecb{e}}\norminf{\mZ_{F,\mC}} < q/(2(k+1))$ (collecting $\ceil{\max(2n,\omega(\log\lambda))/m}$ independent-noise samples if $q = 2$ and $m < \max(2n,\omega(\log\lambda))$).
+\end{theorem}
+\begin{proof}
+Immediate from \cref{thm:matcom} (Part~2) (or \cref{thm:lower-L}, Part~2), \cref{thm:direct-diag}, and \cref{rem:lwe-recovery}. For Decision LWE at $q \ge 3$ and $n = \omega(\log\lambda)$, $m \ge nk \ge 2n$ suffices in a single sample; at $q = 2$, stacking independent-noise samples gives $K_{\mathrm{tot}} \ge \max(2n, \omega(\log\lambda))$ and $\delta_T = q^n((2T+1)/q)^{K_{\mathrm{tot}}} = \negl(\lambda)$.
+\end{proof}
+
+\begin{theorem}[AMR rectangular $\DSample$ and $\ExtDSIS$ at $t = 2m_{\mathrm{AMR}} n_{\mathrm{AMR}}$]
+\label{thm:amr-direct}
+Let $(\{\mA_i\}_{i\in[t]}, \mB_g, \mZ_{\mathrm{AMR}})$ be any instance of \cref{def:amr} with $n_{\mathrm{AMR}} = k_{\mathrm{row}}\ceil{\log_2 q}$, arbitrary $\mB_g \in \Zq^{m_{\mathrm{AMR}}\times t n_{\mathrm{AMR}}}$ (even uniform modulo~$q$), and $t \ge t_0 := 2m_{\mathrm{AMR}} n_{\mathrm{AMR}}$ (or $t \ge r_b k_{\mathrm{row}}(m_{\mathrm{AMR}} + \Delta)$ via base-$b$). Then there is a width-$m_{\mathrm{AMR}}$ linear matrix commitment (\cref{def:lmc}) over $\mZ_{\mathrm{AMR}}$ with $B_{\mathrm{mx}}(N) \le 1 + \kappa_q\ceil{\log_2\max(1, N/(2m_{\mathrm{AMR}}))}$ independent of $\mB_g$ and $\sigma$. Consequently, \cref{thm:direct-diag} recovers $\mZ_{F,\mC} \in \Z^{t^2 n_{\mathrm{AMR}}\times n_{\mathrm{AMR}}}$ with $\mZ_{\mathrm{AMR}}\mZ_{F,\mC} \equiv -\mG_q \pmod q$ and a rank-$(t^2 n_{\mathrm{AMR}})$ kernel $\mK$ obeying~\eqref{eq:asymp-general-dims} at $(\mu,\nu) = (\log_2 m_{\mathrm{AMR}}, \log_2 n_{\mathrm{AMR}})$, solving rectangular $\DSIS$ whenever $\norminf{\mK} \le \beta$ and $\ExtDSIS$ with the same norm by padding any nonzero column of $\mK$ with $u$ zeros.
+\end{theorem}
+\begin{proof}
+For any $\vecb{x} \in \{0,1\}^{t_0}$, expanding $\mZ_i = \mA_i\mB_g - (\vecb{e}_i^\top\otimes\mG_q)$ gives $(\sum_i x_i\mA_i)\mB_g^{(0)} \equiv (\vecb{x}^\top\otimes\mG_q) + \mZ_{\mathrm{AMR}}^{(0)}(\vecb{x}\otimes\mI_{t_0 n_{\mathrm{AMR}}}) \pmod q$. Any concatenated pair $[\mC_0 \mid \mC_1] \in \Zq^{k_{\mathrm{row}}\times 2m_{\mathrm{AMR}}}$ decomposes via $\mG_q^{-1}$ into $2m_{\mathrm{AMR}} n_{\mathrm{AMR}} = t_0$ bits. Because \cref{lem:gadget-S,thm:direct-diag} allow exact equality $m_{\mathrm{g}} = n_{\mathrm{AMR}}$ and native width $m_{\mathrm{com}} = m_{\mathrm{AMR}}$, \cref{thm:matcom} (Part~1) applies verbatim (the $-\mG_q$ sign absorbs the negation step). Padding $\vecb{w} = [\vecb{w}_0;\,\mathbf{0}^u]$ gives $[\mZ_{\mathrm{AMR}} \mid \mU]\vecb{w} = \mZ_{\mathrm{AMR}}\vecb{w}_0 \equiv \mathbf{0} \pmod q$ with $\norminf{\vecb{w}} = \norminf{\vecb{w}_0}$. In particular, this matches the exact parameter choice $t = 2m_{\mathrm{AMR}} n_{\mathrm{AMR}}$ in~\cite{AMR26b,AMR26c} (where the separation instantiations of~\cite{AMR26c} set $\log_2\beta = \Omega(\log^3\lambda)$, exceeding~\eqref{eq:asymp-general-dims} and invalidating those conditional proofs of $\mathsf{P}\neq\NC$ and $\mathsf{P}\neq\mathsf{L}$ without settling the conjectures themselves).
+\end{proof}
+
+\begin{theorem}[Module- and Ring-decomposed SIS and LWE]
+\label{thm:module}
+Let $\Rq := \Zq[X]/(X^d+1)$ with coefficient $\ell_\infty$-norm, $n_r \ge 1$, and $m_r \ge n_r k$. Given $\mW_i \in \Rq^{n_r\times m_r}$, arbitrary $\mR_j \in \Rq^{m_r\times m_r}$, $\mG_R = [\mI_{n_r}\otimes\vecb{g}^\top \mid \mathbf{0}]$, and $\mB_R = [\mW_i\mR_j + \delta_{i,j}\mG_R]_{i,j\in[L]}$, whenever $L \ge L_0 := 2m_r^2$ (or $r_b n_r(m_r + \Delta)$ via base-$b$, independent of ring degree $d$), the negacyclic embedding $\phi : \Rq \hookrightarrow \Zq^{d\times d}$ yields a width-$(m_r d)$ linear matrix commitment (\cref{def:lmc}) over $\phi(\mB_R) \in \Zq^{(n_r d)\times(L^2 m_r d)}$ with opening norm at most $1 + d\kappa_q\ceil{\log_2\max(1, N/(2m_r))}$, independent of $\mR_j$. Invoking \cref{thm:direct-diag} recovers $\mZ_{F,\mC} \in \Z^{(L^2 m_r d)\times(n_r d k)}$ obeying~\eqref{eq:asymp-general-dims} at $(\mu,\nu) = (\log_2(m_r d), \log_2(n_r d k))$, yielding a short Module-Decomposed SIS solution (by unpacking any nonzero column of $\mK$) and breaking Search/Decision Module-Decomposed LWE via row~$0$ of $\phi(\vecb{v}_R^\top)$ whenever $(L^2 m_r d)\norminf{\vecb{e}_R}\norminf{\mZ_{F,\mC}} < q/(2(k+1))$ and $\delta_T = \negl(\lambda)$.
+\end{theorem}
+\begin{proof}
+Since $\Rq$ is commutative,~\eqref{eq:wee-base} holds over $\Rq$ for any $\vecb{x} \in (\{0,1\}[X]_{<d})^{L_0}$. Given $\mM_{\Z} \in \Zq^{(n_r d)\times N}$, zero-pad to $L' = 2m_r\cdot 2^{\ceil{\log_2\max(1, N/(2m_r))}}$ columns and pack $d$-tall column blocks into $\mM_R \in \Rq^{n_r\times L'}$. At base width $2m_r$, bitwise coefficient decomposition uses $L_0 = 2m_r^2$ binary polynomials independently of $d$; embedding $\mJ_{2m_r}$ as constant polynomials in $\Rq$ gives $\mC_R\mV_R \equiv \mM_R\mG_{2m_r} - \mB_R^{(0)}\mZ_R \pmod q$ with at most $\kappa_q$ nonzero binary-polynomial entries per row of $\mZ_R$. Multiplying two binary polynomials modulo $X^d+1$ gives coefficients in $[-d, d]$, so each doubling level adds at most $d\kappa_q$ to the coefficient $\ell_\infty$-norm, yielding $1 + d\kappa_q\ceil{\log_2\max(1, N/(2m_r))}$. Applying the negacyclic ring homomorphism $\phi : \Rq \hookrightarrow \Zq^{d\times d}$ (where column $c$ of $\phi(p)$ holds the coefficients of $X^c p(X) \bmod (X^d+1)$, so $\phi$ preserves $\norminf{\cdot}$, column~$0$ is $(p_0,\dots,p_{d-1})^\top$, and row~$0$ is $(p_0,-p_{d-1},\dots,-p_1)$) and selecting column~$0$ of each $k$-block and each $d$-block yields $\phi(\mC_R)\phi(\mV_R)_{\mathrm{sel}} \equiv \mM_{\Z} + \phi(\mB_R)(-\phi(\mZ_R)_{\mathrm{sel}}) \pmod q$, instantiating \cref{def:lmc} at width $m_{\mathrm{com}} = m_r d$. Unpacking a nonzero column of $\mK$ solves Module-Decomposed SIS natively; for Module-Decomposed LWE, row~$0$ of $\phi(\vecb{v}_R^\top) \equiv \phi(\vecb{s}_R^\top)\phi(\mB_R) + \phi(\vecb{e}_R^\top) \pmod q$ is an integer LWE sample over $\phi(\mB_R)$ whose secret encodes $\vecb{s}_R$ bijectively, so \cref{rem:lwe-recovery} applies.
+\end{proof}
+
+\begin{remark}[Further implications via existing reductions]
+As noted in~\cite{HSWW26}, combining \cref{thm:succinct-direct,thm:lower-L} with existing reductions yields quasi-polynomial-regime attacks on $\BASIS$ (via~\cite[Lem.~2]{Wee24}, or directly after normalizing invertible hints $\mW_i \in \GL_n(\Zq)$ in~\cite[Const.~4.2]{WW23b} by multiplying block~$i$ on the left by $\mW_i^{-1}$ and on the right by $\mG_{\mathrm{src}}^{-1}(\mW_i\Gtight)$, incurring only a factor $m_{\mathrm{g}}$ in $\norminf{\mT}$), on worst-case $\SuperSVP$~\cite[Thm.~4.2]{AAC+26b} at threshold $\ell \ge 2n(k_\Gamma+1)$ (where $k_\Gamma$ is the invariant-factor bit-length of the quotient lattice, leaving plain SVP unaffected), and---conditionally on plain LWE in the flooding regime of~\cite[Lem.~3]{Wee24}---on public-coin evasive LWE~\cite{Wee22}. Likewise, a recovered trapdoor $\mT_g = -\mZ_{F,\mC}$ breaks concrete ABE, broadcast encryption, and functional commitment instantiations~\cite{Wee24,Wee25a,WW25,WW23b} whenever their actual parameters meet the norm bounds ($K\norminf{\vecb{e}_0}\norminf{\mT_g} < q/(2(k+1))$ plus payload decoding for LWE, or $\norminf{\mK} \le \beta$ / forgery bound for SIS).
+\end{remark}
+
+% ============================================================================
+\section{Concluding Remarks}
+\label{sec:closing}
+% ============================================================================
+
+\paragraph{Concrete parameters.}
+Although our explicit constants shrink the exponent substantially relative to the Barrington-based pipeline, the attack remains strictly asymptotic. Evaluating~\eqref{eq:exact-bound} at $m = 1024$, $k = 128$ (with $m_{\mathrm{com}} = m_{\mathrm{g}} = m$, $r = 3$) gives trapdoor upper bounds of $3{,}626.4$ bits ($q = 2^k$) and $3{,}633.0$ bits (general $q$); at $r = 2$ the verification matrix has $N_s = 2^{64}$ columns and the top-level cached-basis evaluation count $\ell_{\mathrm{raw}}(\ell_b-1) T^{(r)} W^{(r)} (m_{\mathrm{com}} m_{\mathrm{g}} n m_{\mathrm{com}})$ is about $2^{208}$--$2^{266}$ $\Zq$-operations. At $n = 128$ with $m = nk$, the sufficient condition $\norminf{\mK} < q$ first holds at $k = 16{,}039$ for $r = 3$ ($\approx 2^{714}$ ops) and $k = 18{,}991$ for $r = 2$ ($\approx 2^{552}$ ops). These are upper bounds on this attack as analyzed here, not lower bounds on alternative attacks.
+
+\paragraph{Open problems.}
+Three natural questions remain open: (1) whether decomposed SIS/LWE stays hard in the polynomial-modulus regime (where the target $\beta$ or $q/s$ lies below $2^{D_3(m,k)}$), (2) the intermediate block-count range $2 \le L < O(mn\log m)$ between \cref{thm:L1-hard} and \cref{thm:lower-L}, and (3) the case where $\mR$ is kept secret.
+
+\paragraph{Verification artifact.}
+A companion MIT-licensed repository provides exact over-$\Z$ SageMath/Python scripts testing the algebraic identities, branching programs, compression thresholds, and small-parameter end-to-end attacks across decomposed, AMR rectangular, uniform-$\mB$ succinct, and module-decomposed instances, together with six standalone Lean~4.37.1 modules containing 38 universally quantified component proofs (no \texttt{sorry}, standard axioms only):
+\begin{center}
+\small\url{https://github.com/amcrypto-jp/hinted-lattice-diagonalization}
+\end{center}
+
+\paragraph{Statement on AI use.}
+Generative AI models (Gemini~4~Neon and Kimi~3.1~Pro) assisted during this work with auditing parameter conditions in prior papers, exploring variants of the branching-program and compression arguments, drafting prose, and writing portions of the verification scripts and Lean~4 files. The author formulated the research questions, checked every proof step and bound, verified all computational claims via the repository above, and takes full responsibility for this paper and its companion artifact.
+
+{\small
+\bibliographystyle{alpha}
+\bibliography{references}
+}
+
+\end{document}

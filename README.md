@@ -3,6 +3,9 @@
 Companion to the paper by Mounir IDRASSI (AM Crypto, Japan, 2026), MIT licensed.
 Integrity hashes for all sources and reference outputs are in `SHA256SUMS`.
 
+- `paper/short/main.pdf` — concise 12-page self-contained technical note.
+- `paper/main.pdf` — extended 39-page technical report (whose theorem numbering is used in the verification table, scripts, and Lean modules below).
+
 ## Quickstart
 
 ```bash
